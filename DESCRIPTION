@@ -1,0 +1,19 @@
+Package: PrjTXEarlyReach
+Title: Texas Early Reach Child Care Data
+Version: 0.1.0
+Authors@R: person("Fan", "Wang", email = "fanwecon@gmail.com",
+    role = c("aut", "cre"))
+Description: Data and documentation for research on child care services
+    and employment in Texas, including Harris County quarterly and monthly
+    panels derived from Texas Labor Market Information.
+License: MIT + file LICENSE
+URL: https://fanwangecon.github.io/PrjTXEarlyReach/, https://github.com/FanWangEcon/PrjTXEarlyReach
+BugReports: https://github.com/FanWangEcon/PrjTXEarlyReach/issues
+Encoding: UTF-8
+Depends:
+    R (>= 3.5.0)
+Roxygen: list(markdown = TRUE)
+LazyData: true
+Suggests:
+    pkgdown
+RoxygenNote: 7.3.2

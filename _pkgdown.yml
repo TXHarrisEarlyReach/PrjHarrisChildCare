@@ -1,0 +1,10 @@
+url: https://fanwangecon.github.io/PrjTXEarlyReach/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Data
+  contents:
+  - texaslmi_qcew_panel_month_employment
+  - texaslmi_qcew_panel_quarter_establishmentswages
