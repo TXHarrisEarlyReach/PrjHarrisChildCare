@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
   dpi = 120
 )
 library(ggplot2)
-library(PrjTXEarlyReach)
+library(PrjHarrisChildCare)
 ```
 
 ## Data and definitions
@@ -43,7 +43,7 @@ trough after 2020 Q1 and before the first later quarter at or above the Q1
 level; recovery time is the number of elapsed quarters.
 
 ```{r data}
-data("texaslmi_qcew_quarter_establishmentswages", package = "PrjTXEarlyReach")
+data("texaslmi_qcew_quarter_establishmentswages", package = "PrjHarrisChildCare")
 establishments <- as.data.frame(texaslmi_qcew_quarter_establishmentswages)
 establishments$year <- as.integer(establishments$year)
 if (anyNA(establishments$year) || anyNA(establishments$quarter_number) ||

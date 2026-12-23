@@ -19,8 +19,8 @@ library(ggplot2)
 ```
 
 ```{r summary-data, include=FALSE}
-data("bls_oews_texas_childcare_wages", package = "PrjTXEarlyReach")
-data("bls_oews_houston_msa_childcare_wages", package = "PrjTXEarlyReach")
+data("bls_oews_texas_childcare_wages", package = "PrjHarrisChildCare")
+data("bls_oews_houston_msa_childcare_wages", package = "PrjHarrisChildCare")
 texas_wages <- as.data.frame(bls_oews_texas_childcare_wages)
 houston_wages <- as.data.frame(bls_oews_houston_msa_childcare_wages)
 texas_1998 <- texas_wages[texas_wages$year == 1998, ]

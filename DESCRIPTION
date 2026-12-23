@@ -1,5 +1,5 @@
-Package: PrjTXEarlyReach
-Title: Texas Early Reach Child Care Data
+Package: PrjHarrisChildCare
+Title: Harris County and Texas Child Care Data
 Version: 0.1.0
 Authors@R: c(
     person("Griselda", "Barcenas", role = "aut", comment = c(affiliation = "University of Houston")),
@@ -16,8 +16,8 @@ Description: Data and documentation for research on child care services
     and employment in Texas, including Harris County quarterly and monthly
     datasets derived from Texas Labor Market Information.
 License: MIT + file LICENSE
-URL: https://fanwangecon.github.io/PrjTXEarlyReach/, https://github.com/FanWangEcon/PrjTXEarlyReach
-BugReports: https://github.com/FanWangEcon/PrjTXEarlyReach/issues
+URL: https://txharrisearlyreach.github.io/PrjHarrisChildCare/, https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare
+BugReports: https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/issues
 Encoding: UTF-8
 Depends:
     R (>= 3.5.0)

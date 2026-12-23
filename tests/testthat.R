@@ -1,4 +1,4 @@
 library(testthat)
-library(PrjTXEarlyReach)
+library(PrjHarrisChildCare)
 
-test_check("PrjTXEarlyReach")
+test_check("PrjHarrisChildCare")
