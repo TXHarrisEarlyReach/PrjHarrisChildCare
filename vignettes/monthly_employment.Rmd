@@ -1,0 +1,300 @@
+---
+title: "Harris County child care employment before and after COVID-19"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Harris County child care employment before and after COVID-19}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 9,
+  fig.height = 5.5,
+  dpi = 120
+)
+library(ggplot2)
+library(PrjTXEarlyReach)
+```
+
+## Data and definitions
+
+This analysis uses the package's monthly Texas Labor Market Information
+[QCEW data](https://texaslmi.com/LMIbyCategory/QCEW) for Harris County child
+care services (NAICS 624410). The all-ownership series counts covered jobs
+in the pay period including the 12th of each month. It does not count all
+informal or self-employed workers and does not measure child care capacity
+or enrollment. The underlying data are a downloaded snapshot and may be
+revised. See `?texaslmi_qcew_month_employment` for details.
+
+The source rows are sorted by calendar month before plotting. February 2020
+is the last month before the initial decline in this series. We define
+recovery as the first later month with employment at least as high as in
+February 2020, and the pandemic trough as the lowest monthly employment
+between that baseline and recovery. Recovery time is the number of elapsed
+calendar months from February 2020.
+
+```{r data}
+data("texaslmi_qcew_month_employment", package = "PrjTXEarlyReach")
+employment <- as.data.frame(texaslmi_qcew_month_employment)
+employment$date <- as.Date(sprintf(
+  "%s-%02d-01", employment$year, employment$month_of_year
+))
+employment <- employment[order(employment$date), ]
+employment$period_index <- calendar_period_index(
+  employment$year, employment$month_of_year, "month"
+)
+
+if (anyNA(employment$date) || anyNA(employment$month_employment) ||
+    anyDuplicated(employment$date) ||
+    !identical(employment$date, seq(min(employment$date),
+                                    max(employment$date), by = "month"))) {
+  stop("The monthly employment series must contain one nonmissing observation per month.")
+}
+
+baseline_date <- as.Date("2020-02-01")
+recovery_summary <- pandemic_recovery_summary(
+  employment,
+  baseline_date,
+  date_col = "date",
+  value_col = "month_employment"
+)
+baseline <- recovery_summary$baseline
+trough <- recovery_summary$trough
+recovery <- recovery_summary$recovery
+jobs_lost <- recovery_summary$net_lost
+percent_lost <- recovery_summary$percent_lost
+recovery_months <- recovery_summary$elapsed_periods
+```
+
+## Figure 1: Monthly employment over time
+
+The shaded intervals identify the county judge in office; the March 2007
+transition is shown on its actual day even though employment is monthly.
+The black line marks the March 2020 "Stay Home, Work Safe" order, and the red
+line marks the June 2023 start of Early Reach (ER). These markers provide
+context and do not establish that either the program or a judge caused a
+change in employment. The dashed horizontal line starts at the February 2020
+baseline and extends to the last available observation.
+
+```{r plot-functions, include=FALSE}
+judges <- data.frame(
+  judge = factor(
+    c("Jon Lindsay", "Robert Eckels", "Ed Emmett", "Lina Hidalgo"),
+    levels = c("Jon Lindsay", "Robert Eckels", "Ed Emmett", "Lina Hidalgo")
+  ),
+  start = as.Date(c("1975-01-01", "1995-01-01", "2007-03-06", "2019-01-01")),
+  end = as.Date(c("1995-01-01", "2007-03-06", "2019-01-01", "2027-01-01"))
+)
+employment$observation_date <- employment$date + 11L
+era_summary <- summarize_judge_eras(
+  employment,
+  judges,
+  date_col = "observation_date",
+  value_col = "month_employment",
+  index_col = "period_index"
+)
+era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
+era_summary$chart_label <- sprintf(
+  "%s\nNet: %s jobs (%+.1f%%)\nAverage: %+.1f jobs/month",
+  as.character(era_summary$judge),
+  paste0(ifelse(era_summary$net_change >= 0, "+", "-"),
+         format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)),
+  era_summary$percent_change,
+  era_summary$average_period_change
+)
+events <- data.frame(
+  event = factor(c("Stay Home, Work Safe: March 2020", "Early Reach: June 2023"),
+                 levels = c("Stay Home, Work Safe: March 2020",
+                            "Early Reach: June 2023")),
+  date = as.Date(c("2020-03-01", "2023-06-01"))
+)
+
+employment_plot <- function(first_month, include_era_stats = FALSE) {
+  last_month <- max(employment$date)
+  plot_end <- seq(last_month, by = "month", length.out = 2L)[2]
+  terms <- judges[judges$end > first_month & judges$start < plot_end, ]
+  terms$start <- pmax(terms$start, first_month)
+  terms$end <- pmin(terms$end, plot_end)
+  plotted <- employment[employment$date >= first_month, ]
+
+  plot <- ggplot() +
+    geom_rect(
+      data = terms,
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+      alpha = 0.18
+    ) +
+    geom_line(data = plotted, aes(x = date, y = month_employment),
+              colour = "#22577A", linewidth = 0.7) +
+    geom_vline(data = events, aes(xintercept = date, colour = event),
+               linewidth = 0.6) +
+    geom_segment(
+      aes(x = baseline_date, xend = last_month,
+          y = baseline$month_employment, yend = baseline$month_employment),
+      linetype = "dashed", colour = "#444444", linewidth = 0.5
+    ) +
+    scale_fill_manual(
+      values = c("Jon Lindsay" = "#E8B86D", "Robert Eckels" = "#B7D7A8",
+                 "Ed Emmett" = "#AFC7E8", "Lina Hidalgo" = "#D8B4D8")
+    ) +
+    scale_colour_manual(
+      values = c("Stay Home, Work Safe: March 2020" = "black",
+                 "Early Reach: June 2023" = "red3")
+    ) +
+    scale_x_date(limits = c(first_month, plot_end), date_labels = "%Y") +
+    scale_y_continuous(
+      labels = scales::label_number(scale = 1 / 1000, suffix = "k"),
+      expand = expansion(mult = c(0.14, 0.14))
+    ) +
+    labs(x = NULL, y = "Covered employment (thousands)", fill = "County judge",
+         colour = "Event", caption = "Source: Texas LMI QCEW, Harris County, NAICS 624410.") +
+    theme_minimal(base_size = 11) +
+    theme(
+      legend.position = "bottom", legend.box = "vertical",
+      plot.background = element_rect(fill = "white", colour = NA),
+    )
+  if (include_era_stats) {
+    plot <- plot +
+      geom_label(
+        data = era_summary,
+        aes(x = midpoint, y = min(employment$month_employment) - 800,
+            label = chart_label),
+        size = 2.35, lineheight = 0.95,
+        label.padding = grid::unit(0.15, "lines"),
+        show.legend = FALSE
+      )
+  }
+  plot
+}
+```
+
+```{r full-history, fig.alt="Monthly Harris County child care employment from 1990 through the latest observation, with county judge terms and event markers."}
+employment_plot(min(employment$date), include_era_stats = TRUE) +
+  labs(title = "Harris County child care employment",
+       subtitle = "Full monthly series; judge-era labels show net and average monthly changes")
+```
+
+The series increased from
+`r format(employment$month_employment[1], big.mark = ",")` jobs in
+`r format(employment$date[1], "%B %Y")` to
+`r format(tail(employment$month_employment, 1), big.mark = ",")` in
+`r format(tail(employment$date, 1), "%B %Y")`, despite substantial
+month-to-month fluctuations and the sharp pandemic-era decline.
+
+## Figure 2: The pandemic decline and recovery
+
+```{r recent-history, fig.alt="Monthly Harris County child care employment since 2016, annotated with the pandemic decline and the first recovery to the February 2020 level."}
+employment_plot(as.Date("2016-01-01")) +
+  geom_point(
+    data = rbind(trough, recovery), aes(x = date, y = month_employment),
+    colour = "#22577A", size = 2
+  ) +
+  annotate(
+    "label", x = as.Date("2017-08-01"), y = trough$month_employment * 0.95,
+    label = sprintf("Fall: %.1f%%\n(%.2f thousand jobs)",
+                    percent_lost, jobs_lost / 1000),
+    hjust = 0, size = 3.3
+  ) +
+  annotate(
+    "segment", x = as.Date("2019-08-01"), y = trough$month_employment * 0.95,
+    xend = trough$date, yend = trough$month_employment,
+    arrow = grid::arrow(length = grid::unit(0.12, "inches")), colour = "#444444"
+  ) +
+  annotate(
+    "label", x = as.Date("2020-01-01"), y = baseline$month_employment * 1.12,
+    label = sprintf("First recovery: %s\n%d months from baseline",
+                    format(recovery$date, "%b %Y"), recovery_months),
+    hjust = 0, size = 3.3
+  ) +
+  annotate(
+    "segment", x = as.Date("2022-10-01"), y = baseline$month_employment * 1.12,
+    xend = recovery$date, yend = recovery$month_employment,
+    arrow = grid::arrow(length = grid::unit(0.12, "inches")), colour = "#444444"
+  ) +
+  labs(title = "Harris County child care employment since 2016",
+       subtitle = "Pandemic decline and first return to the pre-fall level")
+```
+
+Employment declined from `r format(baseline$month_employment, big.mark = ",")`
+in `r format(baseline$date, "%B %Y")` to
+`r format(trough$month_employment, big.mark = ",")` in
+`r format(trough$date, "%B %Y")`, a fall of
+`r format(jobs_lost, big.mark = ",")` jobs
+(`r sprintf("%.2f", jobs_lost / 1000)` thousand), or
+`r sprintf("%.1f", percent_lost)`%. Employment first reached or exceeded
+the pre-fall level in `r format(recovery$date, "%B %Y")`, at
+`r format(recovery$month_employment, big.mark = ",")` jobs,
+`r recovery_months` months after February 2020. A first return to the
+baseline does not imply that employment remained above it thereafter: the
+latest observation is
+`r if (tail(employment$month_employment, 1) >= baseline$month_employment) "at or above" else "below"`
+the February 2020 level.
+
+## Table 1: Employment changes across county-judge eras
+
+The table compares the first and last available monthly employment
+observations assigned to each judge's term. Monthly QCEW employment refers to
+the pay period including the 12th, so each observation is assigned to the
+judge in office on the 12th. In particular, March 2007 is assigned to Ed
+Emmett because his term began on March 6. Total percentage change is relative
+to the first observed month in that era. The average monthly percentage
+change is the compounded endpoint rate:
+`100 * ((end employment / start employment)^(1 / elapsed months) - 1)`.
+It is not a regression estimate or an arithmetic average of month-to-month
+percentage changes. Figure 1 instead labels the average monthly change in
+jobs, calculated as the endpoint difference divided by elapsed months.
+
+The QCEW series starts in January 1990, so the Jon Lindsay row covers only the
+available portion of his term. The latest data may not extend through the
+end of Lina Hidalgo's term; the table uses the latest month in the current
+data snapshot.
+
+```{r judge-era-table}
+era_table <- data.frame(
+  Judge = paste0(
+    as.character(era_summary$judge), "<br><small>",
+    format(era_summary$start_date, "%b %Y"), " to ",
+    format(era_summary$end_date, "%b %Y"), "</small>"
+  ),
+  `Start employment` = format(era_summary$start_value, big.mark = ",",
+                              trim = TRUE),
+  `End employment` = format(era_summary$end_value, big.mark = ",",
+                            trim = TRUE),
+  `Net change (jobs)` = paste0(
+    ifelse(era_summary$net_change >= 0, "+", "-"),
+    format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)
+  ),
+  `Total change` = sprintf("%+.1f%%", era_summary$percent_change),
+  `Average monthly change (%)` =
+    sprintf("%+.2f%%", era_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(
+  era_table,
+  format = "html",
+  col.names = c("County judge and observed period", "Start employment",
+                "End employment", "Net change (jobs)", "Total change",
+                "Average monthly change (%)"),
+  align = c("l", "r", "r", "r", "r", "r"),
+  escape = FALSE,
+  caption = "Endpoint employment changes over the observed portion of each judge's term"
+)
+```
+
+Across the observed eras, employment ranged from
+`r format(min(era_summary$start_value, era_summary$end_value), big.mark = ",")`
+to
+`r format(max(era_summary$start_value, era_summary$end_value), big.mark = ",")`
+jobs at the term endpoints. The largest net gain occurred during
+`r as.character(era_summary$judge[which.max(era_summary$net_change)])`
+(`r format(max(era_summary$net_change), big.mark = ",")` jobs), while the
+largest percentage increase was during
+`r as.character(era_summary$judge[which.max(era_summary$percent_change)])`
+(`r sprintf("%.1f%%", max(era_summary$percent_change))`). The fastest
+average monthly change was during
+`r as.character(era_summary$judge[which.max(era_summary$average_period_change)])`
+(`r sprintf("%.1f", max(era_summary$average_period_change))` jobs per
+month). These descriptive endpoint comparisons span different lengths of
+time and do not attribute employment changes to a judge or policy.
