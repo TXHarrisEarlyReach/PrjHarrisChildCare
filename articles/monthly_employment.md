@@ -9,7 +9,7 @@ covered jobs in the pay period including the 12th of each month. It does
 not count all informal or self-employed workers and does not measure
 child care capacity or enrollment. The underlying data are a downloaded
 snapshot and may be revised. See
-[`?texaslmi_qcew_month_employment`](https://fanwangecon.github.io/PrjTXEarlyReach/reference/texaslmi_qcew_month_employment.md)
+[`?texaslmi_qcew_month_employment`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/texaslmi_qcew_month_employment.md)
 for details.
 
 The source rows are sorted by calendar month before plotting. February
@@ -21,7 +21,7 @@ number of elapsed calendar months from February 2020.
 
 ``` r
 
-data("texaslmi_qcew_month_employment", package = "PrjTXEarlyReach")
+data("texaslmi_qcew_month_employment", package = "PrjHarrisChildCare")
 employment <- as.data.frame(texaslmi_qcew_month_employment)
 employment$date <- as.Date(sprintf(
   "%s-%02d-01", employment$year, employment$month_of_year

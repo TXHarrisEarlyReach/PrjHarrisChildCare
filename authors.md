@@ -38,17 +38,17 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/FanWangEcon/PrjTXEarlyReach/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/blob/main/DESCRIPTION)
 
 Barcenas G, Carlson C, Francis D, Friedman W, Gregory E, Hough Z, Liu E,
-Martinez I, Wang F, Zhang Y (2026). *PrjTXEarlyReach: Texas Early Reach
-Child Care Data*. R package version 0.1.0,
-<https://fanwangecon.github.io/PrjTXEarlyReach/>.
+Martinez I, Wang F, Zhang Y (2026). *PrjHarrisChildCare: Harris County
+and Texas Child Care Data*. R package version 0.1.0,
+<https://txharrisearlyreach.github.io/PrjHarrisChildCare/>.
 
     @Manual{,
-      title = {PrjTXEarlyReach: Texas Early Reach Child Care Data},
+      title = {PrjHarrisChildCare: Harris County and Texas Child Care Data},
       author = {Griselda Barcenas and Coleen Carlson and David J. Francis and Willa Friedman and Elizabeth Gregory and Zachary Hough and Elaine Liu and Itzel Martinez and Fan Wang and Yuwei Zhang},
       year = {2026},
       note = {R package version 0.1.0},
-      url = {https://fanwangecon.github.io/PrjTXEarlyReach/},
+      url = {https://txharrisearlyreach.github.io/PrjHarrisChildCare/},
     }

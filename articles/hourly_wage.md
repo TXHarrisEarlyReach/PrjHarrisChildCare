@@ -134,9 +134,9 @@ changes, not these comparability limitations. See the [OEWS
 FAQ](https://www.bls.gov/oes/oes_ques.htm), [technical
 notes](https://www.bls.gov/oes/current/oes_tec.htm), and package
 documentation at
-[`?bls_oews_texas_childcare_wages`](https://fanwangecon.github.io/PrjTXEarlyReach/reference/bls_oews_texas_childcare_wages.md)
+[`?bls_oews_texas_childcare_wages`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/bls_oews_texas_childcare_wages.md)
 and
-[`?bls_oews_houston_msa_childcare_wages`](https://fanwangecon.github.io/PrjTXEarlyReach/reference/bls_oews_houston_msa_childcare_wages.md).
+[`?bls_oews_houston_msa_childcare_wages`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/bls_oews_houston_msa_childcare_wages.md).
 
 ## Figures 1 and 2: Median and percentile hourly wages
 

@@ -12,7 +12,7 @@ establishments. These counts do not measure child care slots,
 enrollment, quality, temporary closures, or every informal or
 self-employed provider. They are counts of covered establishments
 classified in the child care industry, not counts of jobs. See
-[`?texaslmi_qcew_quarter_establishmentswages`](https://fanwangecon.github.io/PrjTXEarlyReach/reference/texaslmi_qcew_quarter_establishmentswages.md)
+[`?texaslmi_qcew_quarter_establishmentswages`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/texaslmi_qcew_quarter_establishmentswages.md)
 for the dataset and sources.
 
 The observations are sorted by calendar quarter. Each quarterly count is
@@ -27,7 +27,7 @@ quarters.
 
 ``` r
 
-data("texaslmi_qcew_quarter_establishmentswages", package = "PrjTXEarlyReach")
+data("texaslmi_qcew_quarter_establishmentswages", package = "PrjHarrisChildCare")
 establishments <- as.data.frame(texaslmi_qcew_quarter_establishmentswages)
 establishments$year <- as.integer(establishments$year)
 if (anyNA(establishments$year) || anyNA(establishments$quarter_number) ||

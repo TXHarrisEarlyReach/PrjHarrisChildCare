@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Harris County child care establishments before and after COVID-19 • PrjTXEarlyReach</title>
+<title>Harris County child care establishments before and after COVID-19 • PrjHarrisChildCare</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -17,7 +17,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">PrjTXEarlyReach</a>
+    <a class="navbar-brand me-2" href="../index.html">PrjHarrisChildCare</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
@@ -43,7 +43,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/FanWangEcon/PrjTXEarlyReach/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -60,7 +60,7 @@
       <h1>Harris County child care establishments before and after COVID-19</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/FanWangEcon/PrjTXEarlyReach/blob/main/vignettes/quarterly_establishments.Rmd" class="external-link"><code>vignettes/quarterly_establishments.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/blob/main/vignettes/quarterly_establishments.Rmd" class="external-link"><code>vignettes/quarterly_establishments.Rmd</code></a></small>
       <div class="d-none name"><code>quarterly_establishments.Rmd</code></div>
     </div>
 
@@ -90,7 +90,7 @@ quarter before that order is 2019 Q4. We measure the trough after 2020
 Q1 and before the first later quarter at or above the Q1 level; recovery
 time is the number of elapsed quarters.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"texaslmi_qcew_quarter_establishmentswages"</span>, package <span class="op">=</span> <span class="st">"PrjTXEarlyReach"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"texaslmi_qcew_quarter_establishmentswages"</span>, package <span class="op">=</span> <span class="st">"PrjHarrisChildCare"</span><span class="op">)</span></span>
 <span><span class="va">establishments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">texaslmi_qcew_quarter_establishmentswages</span><span class="op">)</span></span>
 <span><span class="va">establishments</span><span class="op">$</span><span class="va">year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">establishments</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">establishments</span><span class="op">$</span><span class="va">year</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">establishments</span><span class="op">$</span><span class="va">quarter_number</span><span class="op">)</span> <span class="op">||</span></span>

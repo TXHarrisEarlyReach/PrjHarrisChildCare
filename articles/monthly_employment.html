@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Harris County child care employment before and after COVID-19 • PrjTXEarlyReach</title>
+<title>Harris County child care employment before and after COVID-19 • PrjHarrisChildCare</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -17,7 +17,7 @@
 
     <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
 
-    <a class="navbar-brand me-2" href="../index.html">PrjTXEarlyReach</a>
+    <a class="navbar-brand me-2" href="../index.html">PrjHarrisChildCare</a>
 
     <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
@@ -43,7 +43,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/FanWangEcon/PrjTXEarlyReach/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -60,7 +60,7 @@
       <h1>Harris County child care employment before and after COVID-19</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/FanWangEcon/PrjTXEarlyReach/blob/main/vignettes/monthly_employment.Rmd" class="external-link"><code>vignettes/monthly_employment.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TXHarrisEarlyReach/PrjHarrisChildCare/blob/main/vignettes/monthly_employment.Rmd" class="external-link"><code>vignettes/monthly_employment.Rmd</code></a></small>
       <div class="d-none name"><code>monthly_employment.Rmd</code></div>
     </div>
 
@@ -84,7 +84,7 @@ least as high as in February 2020, and the pandemic trough as the lowest
 monthly employment between that baseline and recovery. Recovery time is
 the number of elapsed calendar months from February 2020.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"texaslmi_qcew_month_employment"</span>, package <span class="op">=</span> <span class="st">"PrjTXEarlyReach"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"texaslmi_qcew_month_employment"</span>, package <span class="op">=</span> <span class="st">"PrjHarrisChildCare"</span><span class="op">)</span></span>
 <span><span class="va">employment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">texaslmi_qcew_month_employment</span><span class="op">)</span></span>
 <span><span class="va">employment</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
 <span>  <span class="st">"%s-%02d-01"</span>, <span class="va">employment</span><span class="op">$</span><span class="va">year</span>, <span class="va">employment</span><span class="op">$</span><span class="va">month_of_year</span></span>
