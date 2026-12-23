@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
   dpi = 120
 )
 library(ggplot2)
-library(PrjTXEarlyReach)
+library(PrjHarrisChildCare)
 ```
 
 ## Data and definitions
@@ -37,7 +37,7 @@ between that baseline and recovery. Recovery time is the number of elapsed
 calendar months from February 2020.
 
 ```{r data}
-data("texaslmi_qcew_month_employment", package = "PrjTXEarlyReach")
+data("texaslmi_qcew_month_employment", package = "PrjHarrisChildCare")
 employment <- as.data.frame(texaslmi_qcew_month_employment)
 employment$date <- as.Date(sprintf(
   "%s-%02d-01", employment$year, employment$month_of_year
