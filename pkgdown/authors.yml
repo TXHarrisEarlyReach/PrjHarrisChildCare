@@ -1,0 +1,54 @@
+authors:
+  Griselda Barcenas:
+    given: Griselda
+    family: Barcenas
+    affiliation: University of Houston
+  Coleen Carlson:
+    given: Coleen
+    family: Carlson
+    affiliation: University of Houston
+    orcid: 0000-0001-8050-5671
+  David J. Francis:
+    given: David J.
+    family: Francis
+    affiliation: University of Houston
+    orcid: 0000-0003-3944-3274
+  Willa Friedman:
+    given: Willa
+    family: Friedman
+    affiliation: University of Houston
+    orcid: 0000-0003-1939-7389
+    href: https://willafriedman.com/
+  Elizabeth Gregory:
+    given: Elizabeth
+    family: Gregory
+    affiliation: University of Houston
+    orcid: 0000-0002-8380-7680
+    href: https://domesticproduct.net/about-author/
+  Zachary Hough:
+    given: Zachary
+    family: Hough
+    affiliation: University of Houston
+    orcid: 0000-0001-7690-0521
+  Elaine Liu:
+    given: Elaine
+    family: Liu
+    affiliation: Georgia State University
+    href: https://elaineliuecon.com/
+  Itzel Martinez:
+    given: Itzel
+    family: Martinez
+    affiliation: University of Houston
+  Fan Wang:
+    given: Fan
+    family: Wang
+    affiliation: University of Houston
+    orcid: 0000-0003-2640-5420
+    href: https://fanwangecon.github.io/
+    email: fanwecon@gmail.com
+    maintainer: true
+  Yuwei Zhang:
+    given: Yuwei
+    family: Zhang
+    affiliation: University of Houston
+    orcid: 0009-0007-5367-6468

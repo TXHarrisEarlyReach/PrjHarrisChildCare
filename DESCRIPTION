@@ -1,11 +1,20 @@
 Package: PrjTXEarlyReach
 Title: Texas Early Reach Child Care Data
 Version: 0.1.0
-Authors@R: person("Fan", "Wang", email = "fanwecon@gmail.com",
-    role = c("aut", "cre"))
+Authors@R: c(
+    person("Griselda", "Barcenas", role = "aut", comment = c(affiliation = "University of Houston")),
+    person("Coleen", "Carlson", role = "aut", comment = c(ORCID = "0000-0001-8050-5671", affiliation = "University of Houston")),
+    person("David J.", "Francis", role = "aut", comment = c(ORCID = "0000-0003-3944-3274", affiliation = "University of Houston")),
+    person("Willa", "Friedman", role = "aut", comment = c(ORCID = "0000-0003-1939-7389", affiliation = "University of Houston")),
+    person("Elizabeth", "Gregory", role = "aut", comment = c(ORCID = "0000-0002-8380-7680", affiliation = "University of Houston")),
+    person("Zachary", "Hough", role = "aut", comment = c(ORCID = "0000-0001-7690-0521", affiliation = "University of Houston")),
+    person("Elaine", "Liu", role = "aut", comment = c(affiliation = "Georgia State University")),
+    person("Itzel", "Martinez", role = "aut", comment = c(affiliation = "University of Houston")),
+    person("Fan", "Wang", email = "fanwecon@gmail.com", role = c("aut", "cre"), comment = c(ORCID = "0000-0003-2640-5420", affiliation = "University of Houston")),
+    person("Yuwei", "Zhang", role = "aut", comment = c(ORCID = "0009-0007-5367-6468", affiliation = "University of Houston")))
 Description: Data and documentation for research on child care services
     and employment in Texas, including Harris County quarterly and monthly
-    panels derived from Texas Labor Market Information.
+    datasets derived from Texas Labor Market Information.
 License: MIT + file LICENSE
 URL: https://fanwangecon.github.io/PrjTXEarlyReach/, https://github.com/FanWangEcon/PrjTXEarlyReach
 BugReports: https://github.com/FanWangEcon/PrjTXEarlyReach/issues
@@ -15,5 +24,12 @@ Depends:
 Roxygen: list(markdown = TRUE)
 LazyData: true
 Suggests:
-    pkgdown
+    ggplot2 (>= 3.4.0),
+    knitr,
+    pkgdown,
+    rmarkdown,
+    scales,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+VignetteBuilder: knitr
 RoxygenNote: 7.3.2

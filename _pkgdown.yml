@@ -3,8 +3,50 @@ url: https://fanwangecon.github.io/PrjTXEarlyReach/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, articles, tutorials, news, team]
+    right: [search, github, lightswitch]
+  components:
+    team:
+      text: UH-ER team
+      href: authors.html
+
+footer:
+  structure:
+    left: team
+    right: built_with
+  components:
+    team: UH-ER team
+
+home:
+  sidebar:
+    structure: [links, license, community, citation, dev]
+
 reference:
 - title: Data
   contents:
-  - texaslmi_qcew_panel_month_employment
-  - texaslmi_qcew_panel_quarter_establishmentswages
+  - texaslmi_qcew_month_employment
+  - texaslmi_qcew_quarter_establishmentswages
+  - bls_oews_texas_childcare_wages
+  - bls_oews_houston_msa_childcare_wages
+- title: Shared analysis functions
+  desc: Reusable period, recovery, and judge-era calculations used by the vignettes.
+  contents:
+  - calendar_period_index
+  - calendar_period_label
+  - endpoint_change
+  - pandemic_recovery_summary
+  - summarize_judge_eras
+
+# BEGIN generated author configuration
+authors:
+  Willa Friedman:
+    href: https://willafriedman.com/
+  Elizabeth Gregory:
+    href: https://domesticproduct.net/about-author/
+  Elaine Liu:
+    href: https://elaineliuecon.com/
+  Fan Wang:
+    href: https://fanwangecon.github.io/
+# END generated author configuration

@@ -1,16 +1,16 @@
 # AIS~Instruction, FWN-2026-1222:
 #
 # We downloaded raw file `data-raw/20261222_texaslmi_qcew.xlsx` and converted
-# it into proper panel files in `data/`. The resulting files are:
-#   * texaslmi_qcew_panel_month_employment
-#   * texaslmi_qcew_panel_quarter_establishmentswages
+# it into monthly and quarterly datasets in `data/`. The resulting files are:
+#   * texaslmi_qcew_month_employment
+#   * texaslmi_qcew_quarter_establishmentswages
 #
 # Instructions:
 # 1. Read `data-raw/20261222_texaslmi_qcew.xlsx`.
 # 2. Employment is at the monthly level in the Month 1, Month 2, and Month 3
 #    columns; establishment and firm counts, average employment, average
 #    weekly wage, and total wages are quarterly.
-# 3. Create separate monthly and quarterly panel files. In the monthly file,
+# 3. Create separate monthly and quarterly datasets. In the monthly dataset,
 #    add an integer month-of-year variable and a calendar month name.
 # 4. Keep the implementation and all steps in this script.
 # 5. Document both files in R/data.R with Roxygen-style documentation based
@@ -26,7 +26,7 @@
 # 
 # Keep these instructions in this file.
 
-# Texas LMI QCEW Harris County child care panel generation
+# Texas LMI QCEW Harris County child care dataset generation
 # Required packages
 # Primary source: https://texaslmi.com/LMIbyCategory/QCEW
 # Texas LMI homepage: https://texaslmi.com/
@@ -95,15 +95,15 @@ stopifnot(
 
 # The raw workbook includes overlapping "Private" and "Total All" rows.
 # "Total All" is an all-ownership aggregate and includes private employers.
-# For the child care panel, keep only the "Total All" ownership rows rather
+# For the child care series, keep only the "Total All" ownership rows rather
 # than retaining a duplicate "Private" series that would overlap in coverage.
 # Ownership and the Texas LMI hierarchical display/sort field are omitted
-# from the final datasets because they add no varying panel information after
+# from the final datasets because they add no useful information after
 # this filter.
 qcew_raw <- qcew_raw %>%
   filter(Ownership == "Total All")
 
-# Derive a numeric quarter and quarter-start month for panel use.
+# Derive a numeric quarter and quarter-start month for date mapping.
 qcew_clean <- qcew_raw %>%
   mutate(
     quarter_number = as.integer(Period),
@@ -112,8 +112,8 @@ qcew_clean <- qcew_raw %>%
 
 # Quarterly file: establishments, firms, wages, and average employment are
 # reported at the quarterly level. The retained ownership is "Total All".
-# "Ownership" and "Hierarchical Ordering" are omitted from the final panel.
-texaslmi_qcew_panel_quarter_establishmentswages <- qcew_clean %>%
+# "Ownership" and "Hierarchical Ordering" are omitted from the final dataset.
+texaslmi_qcew_quarter_establishmentswages <- qcew_clean %>%
   transmute(
     year = Year,
     period = Period,
@@ -131,9 +131,9 @@ texaslmi_qcew_panel_quarter_establishmentswages <- qcew_clean %>%
   )
 
 stopifnot(
-  nrow(texaslmi_qcew_panel_quarter_establishmentswages) == 146,
+  nrow(texaslmi_qcew_quarter_establishmentswages) == 146,
   nrow(distinct(
-    texaslmi_qcew_panel_quarter_establishmentswages,
+    texaslmi_qcew_quarter_establishmentswages,
     year, period
   )) == 146
 )
@@ -142,7 +142,7 @@ stopifnot(
 # per month. Each quarter maps to the following month sequence:
 # Q1 -> January-March, Q2 -> April-June, Q3 -> July-September,
 # Q4 -> October-December.
-texaslmi_qcew_panel_month_employment <- qcew_clean %>%
+texaslmi_qcew_month_employment <- qcew_clean %>%
   select(
     year = Year,
     period = Period,
@@ -174,15 +174,15 @@ texaslmi_qcew_panel_month_employment <- qcew_clean %>%
   )
 
 stopifnot(
-  nrow(texaslmi_qcew_panel_month_employment) == 438,
+  nrow(texaslmi_qcew_month_employment) == 438,
   nrow(distinct(
-    texaslmi_qcew_panel_month_employment,
+    texaslmi_qcew_month_employment,
     year, month_of_year
   )) == 438,
-  all(texaslmi_qcew_panel_month_employment$month_of_year >= 1),
-  all(texaslmi_qcew_panel_month_employment$month_of_year <= 12),
-  all(!is.na(texaslmi_qcew_panel_month_employment$calendar_month_name)),
-  all(!is.na(texaslmi_qcew_panel_month_employment$month_employment))
+  all(texaslmi_qcew_month_employment$month_of_year >= 1),
+  all(texaslmi_qcew_month_employment$month_of_year <= 12),
+  all(!is.na(texaslmi_qcew_month_employment$calendar_month_name)),
+  all(!is.na(texaslmi_qcew_month_employment$month_employment))
 )
 
 # Write the data objects with the exact requested names.
@@ -190,13 +190,13 @@ data_dir <- file.path(project_root, "data")
 dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
 
 save(
-  texaslmi_qcew_panel_quarter_establishmentswages,
-  file = file.path(data_dir, "texaslmi_qcew_panel_quarter_establishmentswages.rda"),
+  texaslmi_qcew_quarter_establishmentswages,
+  file = file.path(data_dir, "texaslmi_qcew_quarter_establishmentswages.rda"),
   compress = "xz"
 )
 save(
-  texaslmi_qcew_panel_month_employment,
-  file = file.path(data_dir, "texaslmi_qcew_panel_month_employment.rda"),
+  texaslmi_qcew_month_employment,
+  file = file.path(data_dir, "texaslmi_qcew_month_employment.rda"),
   compress = "xz"
 )
 # 

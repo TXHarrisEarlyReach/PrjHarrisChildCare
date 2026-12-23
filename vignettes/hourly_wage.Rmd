@@ -1,0 +1,754 @@
+---
+title: "Childcare worker hourly wages in Texas"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Childcare worker hourly wages in Texas}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 10,
+  fig.height = 6.5,
+  dpi = 120
+)
+library(ggplot2)
+```
+
+```{r summary-data, include=FALSE}
+data("bls_oews_texas_childcare_wages", package = "PrjTXEarlyReach")
+data("bls_oews_houston_msa_childcare_wages", package = "PrjTXEarlyReach")
+texas_wages <- as.data.frame(bls_oews_texas_childcare_wages)
+houston_wages <- as.data.frame(bls_oews_houston_msa_childcare_wages)
+texas_1998 <- texas_wages[texas_wages$year == 1998, ]
+texas_2019 <- texas_wages[texas_wages$year == 2019, ]
+texas_2022 <- texas_wages[texas_wages$year == 2022, ]
+texas_2025 <- texas_wages[texas_wages$year == 2025, ]
+houston_2022 <- houston_wages[houston_wages$year == 2022, ]
+houston_2025 <- houston_wages[houston_wages$year == 2025, ]
+benchmark_gap <- function(wage) 100 * (15 / wage - 1)
+```
+
+## Four key findings
+
+1. **National context in 2022.** The national childcare-worker median
+   reported by [CSCCE using the ACS](https://cscce.berkeley.edu/workforce-index-2024/the-early-childhood-educator-workforce/early-educator-pay-economic-insecurity-across-the-states/)
+   was $11.81 per hour, compared with OEWS nominal medians of
+   `r sprintf("$%.2f", texas_2022$hourly_median_nominal)` in Texas and
+   `r sprintf("$%.2f", houston_2022$hourly_median_nominal)` in the Houston
+   MSA. These are similar, with Texas and then Houston numerically lower,
+   but the ACS and OEWS use different definitions and methods. Houston
+   refers to a metropolitan area including Harris County and other
+   counties, **not Harris County alone**.
+2. **Longer-term real wages.** Texas's median rose from
+   `r sprintf("$%.2f", texas_2019$hourly_median_2026_dollars)` in 2019 to
+   `r sprintf("$%.2f", texas_2025$hourly_median_2026_dollars)` in 2025,
+   an increase of
+   `r sprintf("%.1f%%", 100 * (texas_2025$hourly_median_2026_dollars / texas_2019$hourly_median_2026_dollars - 1))`
+   after inflation, despite a much larger nominal increase. The 1998 real
+   median was `r sprintf("$%.2f", texas_1998$hourly_median_2026_dollars)`;
+   its older occupation classification limits direct comparison. Real
+   wages throughout use **May 2026 dollars**.
+3. **A 2022 dip in Texas.** The Texas real median fell from 2021 to
+   `r sprintf("$%.2f", texas_2022$hourly_median_2026_dollars)` in 2022,
+   then rose in 2023. The Houston MSA median was
+   `r sprintf("$%.2f", houston_2022$hourly_median_2026_dollars)` in 2022
+   and `r sprintf("$%.2f", houston_2025$hourly_median_2026_dollars)` in
+   2025, remaining near that level in 2023-2025. Because Houston data in
+   this extract begin in 2022, they cannot establish a pre-2022 dip.
+4. **The $15 nominal benchmark became closer.** It exceeded the Texas
+   nominal median by
+   `r sprintf("%.1f%%", benchmark_gap(texas_2019$hourly_median_nominal))`
+   in 2019 and
+   `r sprintf("%.1f%%", benchmark_gap(texas_2025$hourly_median_nominal))`
+   in 2025. In the Houston MSA the gap narrowed from
+   `r sprintf("%.1f%%", benchmark_gap(houston_2022$hourly_median_nominal))`
+   in 2022 to
+   `r sprintf("%.1f%%", benchmark_gap(houston_2025$hourly_median_nominal))`
+   in 2025. This does not establish whether $15 is adequate for living
+   costs or prove a policy effect.
+
+OEWS cautions against interpreting its estimates as a consistent time
+series; changes in methods, classifications, and geography may affect these
+comparisons. The Houston metropolitan definition changed in 2024.
+
+## What and whose wages are measured?
+
+The U.S. Bureau of Labor Statistics (BLS) Occupational Employment and Wage
+Statistics (OEWS) program estimates employment and wages by occupation and
+area from employer-reported survey data. Recent OEWS estimates combine
+multiple survey panels, rather than following the same individuals over
+time. The estimates shown here are for **Childcare Workers**, Standard
+Occupational Classification (SOC) `39-9011`, across all industries. They are
+not the average wage for every employee of a childcare business (industry
+NAICS `624410`).
+
+[O*NET's description of Childcare Workers](https://www.onetonline.org/link/summary/39-9011.00)
+includes looking after children, feeding, supervising play and assisting
+development. Its example job titles include daycare, infant and toddler
+teacher. Thus, some people called teachers are included, but this category
+is **not a teacher-only measure**. People classified separately as
+[Preschool Teachers, Except Special Education](https://www.onetonline.org/link/summary/25-2011.00)
+(SOC `25-2011`) are not included. Occupation codes reflect job duties, not
+just job titles, and similar titles can occur in more than one category.
+
+Likewise, workers classified as
+[preschool and daycare administrators](https://www.onetonline.org/link/summary/11-9031.00)
+(SOC `11-9031`), or in other separate managerial or administrative
+occupations, are not pooled into the Childcare Workers estimate merely because
+they work at a childcare center. A childcare worker can nevertheless perform
+some administrative or supervisory tasks. The source does not identify
+individual job titles or provide a teacher-only breakdown, so it cannot tell
+us exactly which teachers or mixed-duty workers are included.
+
+OEWS covers wage-and-salary jobs in surveyed nonfarm establishments; it
+excludes self-employed workers, owners and partners in unincorporated firms,
+private household workers, and unpaid family workers. Thus, for example,
+the general O*NET occupation description includes private-household settings,
+but the OEWS estimates shown here do not cover private household workers.
+The hourly wage is gross straight-time pay, excluding overtime and employer
+benefits. See the [OEWS technical notes](https://www.bls.gov/oes/current/oes_tec.htm)
+and [FAQ](https://www.bls.gov/oes/oes_ques.htm) for coverage and methods.
+
+### Comparing wages across occupations
+
+The mean is an average across jobs, and higher-paid jobs can pull it above
+the median. Neither measure establishes the wage of a particular teacher,
+center, or Harris County. Separately classified manager or administrator
+occupations are not pooled into the childcare-worker estimate.
+
+For comparison, UC Berkeley's Center for the Study of Child Care Employment
+(CSCCE), in its
+[2024 Early Childhood Workforce Index](https://cscce.berkeley.edu/workforce-index-2024/the-early-childhood-educator-workforce/early-educator-pay-economic-insecurity-across-the-states/),
+reports national **2022 American Community Survey** median hourly wages of
+$11.81 for childcare workers, $13.74 for preschool teachers, $11.88 for
+teaching assistants, and $20.38 for directors or administrators. Those are
+national estimates from the 2022 ACS, not Texas estimates, and we have not
+converted them to May 2026 dollars. CSCCE uses a different survey and ECE
+workforce definition from the OEWS cross-industry occupation shown here; the
+figures are illustrative
+of differences among roles, not directly comparable wage trends. CSCCE also
+notes that OEWS excludes self-employed providers, while its ACS-based
+approach can include them.
+
+## Sources, inflation adjustment, and comparability
+
+The Texas statewide and Houston metropolitan estimates come from the BLS
+[OEWS downloadable tables](https://www.bls.gov/oes/tables.htm). The
+package's combined extract and the original archive and field details are
+documented in `data-raw/20261222_bls_oews.md`. The Texas series has one
+statewide estimate per year from 1998 through 2025; the current extract
+contains Houston MSA estimates for 2022 through 2025.
+
+OEWS wages are published in nominal dollars, not at a common price level.
+We multiply each nominal wage by **May 2026 CPI-U divided by the estimate
+year's May CPI-U**. The CPI is the BLS national, all-items, not-seasonally-
+adjusted Consumer Price Index for All Urban Consumers, series `CUUR0000SA0`.
+The May 2026 index is 335.123, recorded with the other May values in
+`data-raw/20261222_bls_cpi_may.csv`. The real-wage charts and tables are in
+**May 2026 dollars**, not nominal dollars or 2026 annual-average dollars.
+Nominal-wage charts and tables retain each estimate year's published dollars.
+The 1998-2002 source archives do not identify a release month; May CPI is
+used for those years as a consistent approximation.
+
+The Houston estimate is for the metropolitan area containing Harris County,
+not Harris County alone. BLS area code 26420 is titled
+"Houston-The Woodlands-Sugar Land, TX" in 2022-2023 and
+"Houston-Pasadena-The Woodlands, TX" in 2024-2025. The 2024 release adopted
+updated metropolitan delineations, changing the region's definition.
+Earlier Houston estimates are not available in the current extract.
+
+BLS cautions against using OEWS estimates as a time series because
+occupational and geographic definitions, methods, and survey procedures
+change. The 1998 Texas observation uses legacy occupation code `68038`, not
+`39-9011`, and is not assumed to be directly comparable with later years.
+For 2003 and 2004, when both May and November estimates were published, we
+use May. CPI adjustment accounts only for general price changes, not these
+comparability limitations. See the [OEWS FAQ](https://www.bls.gov/oes/oes_ques.htm),
+[technical notes](https://www.bls.gov/oes/current/oes_tec.htm), and package
+documentation at `?bls_oews_texas_childcare_wages` and
+`?bls_oews_houston_msa_childcare_wages`.
+
+## Figures 1 and 2: Median and percentile hourly wages
+
+The left panel shows Texas and the narrower right panel shows the shorter
+Houston MSA series. Both use the same vertical wage scale; their horizontal
+year scales differ. The lines show the 10th, 50th (median), and 90th
+percentiles. For example,
+the median is the estimated wage at or below which half of the covered
+jobs fall. These percentiles describe the distribution of wages, not
+confidence intervals. Background colors show the tenure of each Harris
+County judge, as in the employment chart; these are contextual markers, not
+statewide or metropolitan officials and not evidence that a judge caused
+wage changes. The March 2007 transition is shown at its actual date.
+Figure 1 shows nominal wages and a fixed $15 nominal benchmark. Figure 2
+converts both wages and that same $15 in each estimate year's nominal
+dollars to May 2026 dollars, using the same year's CPI factor. Its
+benchmark therefore changes over time. This is different from a constant
+$15 in May 2026 dollars; $15 nominal in 2022 and $15 nominal in 2025
+do not buy the same amount. The black vertical line marks the March 2020
+"Stay Home, Work Safe" order; the red vertical line marks the June 2023
+start of Early Reach. March 2020 falls before the Houston series and is
+therefore shown only for Texas. The markers give context, not evidence of
+causation. Wage points are plotted at integer estimate years, not at their
+actual release months; the markers use fractional years for the event
+months and do not turn these annual estimates into monthly observations.
+
+```{r wage-data}
+wage_fields <- c(
+  "Mean" = "hourly_mean_2026_dollars",
+  "10th percentile" = "hourly_pct10_2026_dollars",
+  "25th percentile" = "hourly_pct25_2026_dollars",
+  "Median" = "hourly_median_2026_dollars",
+  "75th percentile" = "hourly_pct75_2026_dollars",
+  "90th percentile" = "hourly_pct90_2026_dollars"
+)
+plot_fields <- c("10th percentile" = "hourly_pct10",
+                 "Median" = "hourly_median",
+                 "90th percentile" = "hourly_pct90")
+
+if (nrow(texas_wages) != 28L ||
+    anyDuplicated(texas_wages$year) ||
+    !identical(texas_wages$year, 1998:2025) ||
+    nrow(houston_wages) != 4L ||
+    anyDuplicated(houston_wages$year) ||
+    !identical(houston_wages$year, 2022:2025) ||
+    anyNA(texas_wages[unname(wage_fields)]) ||
+    anyNA(houston_wages[unname(wage_fields)]) ||
+    any(texas_wages$cpi_u_index_may_2026 != 335.123) ||
+    any(houston_wages$cpi_u_index_may_2026 != 335.123)) {
+  stop("The OEWS datasets must contain the documented annual wage estimates.")
+}
+
+make_plot_data <- function(wages, region, suffix) {
+  do.call(rbind, lapply(names(plot_fields), function(statistic) {
+    data.frame(
+      year = wages$year,
+      wage = wages[[paste0(plot_fields[[statistic]], suffix)]],
+      statistic = statistic,
+      region = region
+    )
+  }))
+}
+region_levels <- c("Texas statewide", "Houston MSA")
+
+judge_transition_2007 <- 2007 + as.numeric(
+  as.Date("2007-03-06") - as.Date("2007-01-01")
+) / 365
+judge_terms <- data.frame(
+  region = factor(
+    c("Texas statewide", "Texas statewide", "Texas statewide", "Houston MSA"),
+    levels = region_levels
+  ),
+  judge = factor(
+    c("Robert Eckels", "Ed Emmett", "Lina Hidalgo", "Lina Hidalgo"),
+    levels = c("Robert Eckels", "Ed Emmett", "Lina Hidalgo")
+  ),
+  start = c(-Inf, judge_transition_2007, 2019, -Inf),
+  end = c(judge_transition_2007, 2019, Inf, Inf)
+)
+```
+
+```{r wage-plot-function, include=FALSE}
+make_wage_plot <- function(real = FALSE) {
+suffix <- if (real) "_2026_dollars" else "_nominal"
+plot_data <- rbind(
+  make_plot_data(texas_wages, "Texas statewide", suffix),
+  make_plot_data(houston_wages, "Houston MSA", suffix)
+)
+plot_data$region <- factor(plot_data$region, levels = region_levels)
+plot_data$statistic <- factor(plot_data$statistic, levels = names(plot_fields))
+reference_data <- rbind(
+  data.frame(year = texas_wages$year, region = "Texas statewide",
+             benchmark = if (real) 15 * texas_wages$cpi_adjustment_factor else 15),
+  data.frame(year = houston_wages$year, region = "Houston MSA",
+             benchmark = if (real) 15 * houston_wages$cpi_adjustment_factor else 15)
+)
+reference_data$region <- factor(reference_data$region, levels = region_levels)
+wage_plot <- ggplot(
+  plot_data, aes(x = year, y = wage, colour = statistic, linetype = statistic)
+) +
+  geom_rect(
+    data = judge_terms,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+    inherit.aes = FALSE, alpha = 0.18
+  ) +
+  geom_line(
+    data = reference_data, aes(x = year, y = benchmark, group = 1),
+    inherit.aes = FALSE, colour = "#222222", linetype = "dashed", linewidth = 1
+  ) +
+  geom_vline(
+    data = data.frame(
+      region = factor("Texas statewide", levels = region_levels),
+      event_year = 2020 + 2 / 12
+    ),
+    aes(xintercept = event_year), colour = "black", linewidth = 0.6
+  ) +
+  geom_vline(
+    xintercept = 2023 + 5 / 12, colour = "red3", linewidth = 0.6
+  ) +
+  geom_line(linewidth = 0.85) +
+  geom_point(
+    data = subset(plot_data, region == "Houston MSA"),
+    size = 1.4
+  ) +
+  geom_label(
+    data = reference_data[1, , drop = FALSE],
+    aes(x = year, y = benchmark, label = if (real) "$15 nominal, adjusted" else "$15 nominal"),
+    inherit.aes = FALSE, hjust = 0, vjust = 1.2, size = 3,
+    colour = "#222222", fill = "white", label.size = 0
+  ) +
+  facet_grid(. ~ region, scales = "free_x") +
+  scale_colour_manual(values = c(
+    "10th percentile" = "#557BA8",
+    "Median" = "#005A9C",
+    "90th percentile" = "#557BA8"
+  )) +
+  scale_linetype_manual(values = c(
+    "10th percentile" = "dotted", "Median" = "solid",
+    "90th percentile" = "twodash"
+  )) +
+  scale_fill_manual(values = c(
+    "Robert Eckels" = "#B7D7A8",
+    "Ed Emmett" = "#AFC7E8",
+    "Lina Hidalgo" = "#D8B4D8"
+  )) +
+  scale_x_continuous(breaks = function(limits) {
+    if (diff(limits) < 10) 2022:2025 else seq(2000, 2025, by = 5)
+  }) +
+  scale_y_continuous(
+    labels = scales::label_dollar(accuracy = 1),
+    breaks = function(limits) sort(unique(c(scales::breaks_pretty(n = 5)(limits), 15)))
+  ) +
+  labs(
+    title = "Childcare worker hourly wages",
+    subtitle = if (real) "Median and percentiles, in May 2026 dollars" else
+      "Median and percentiles, in nominal dollars",
+    x = "OEWS estimate year",
+    y = if (real) "Hourly wage (May 2026 dollars)" else "Hourly wage (nominal dollars)",
+    colour = NULL,
+    linetype = NULL,
+    fill = "Harris County judge",
+    caption = paste(
+      "Black: March 2020 order. Red: June 2023 Early Reach.",
+      if (real) "Dark dashed line: $15 nominal, adjusted to May 2026 dollars." else
+        "Dark dashed line: $15 nominal per hour.",
+      "Source: BLS OEWS and national CPI-U.",
+      "Houston MSA includes, but is not limited to, Harris County.",
+      sep = "\n"
+    )
+  ) +
+  guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
+  theme_minimal(base_size = 11) +
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical",
+    panel.spacing.x = grid::unit(1.2, "lines"),
+    plot.title.position = "plot",
+    plot.background = element_rect(fill = "white", colour = NA)
+  )
+
+wage_figure <- ggplotGrob(wage_plot)
+panel_columns <- unique(wage_figure$layout$l[grepl("^panel", wage_figure$layout$name)])
+if (length(panel_columns) != 2L) {
+  stop("Expected two panels in the wage figure.")
+}
+wage_figure$widths[panel_columns] <- grid::unit(c(3, 1), "null")
+list(plot = wage_plot, figure = wage_figure, data = plot_data, reference = reference_data)
+}
+```
+
+### Figure 1: Nominal wages and $15 nominal benchmark
+
+```{r nominal-wage-figure, fig.alt="Texas and Houston childcare wage percentiles in nominal dollars with a horizontal 15-dollar reference line."}
+nominal_figure <- make_wage_plot()
+grid::grid.draw(nominal_figure$figure)
+```
+
+### Figure 2: Real wages and CPI-adjusted $15 nominal benchmark
+
+```{r real-wage-figure, fig.alt="Texas and Houston childcare wage percentiles in May 2026 dollars with a varying reference line converting 15 nominal dollars each year into May 2026 dollars."}
+real_figure <- make_wage_plot(real = TRUE)
+grid::grid.draw(real_figure$figure)
+```
+
+## National, Texas and Houston comparisons
+
+```{r wage-comparison, include=FALSE}
+texas_2022 <- texas_wages[texas_wages$year == 2022, ]
+texas_2025 <- texas_wages[texas_wages$year == 2025, ]
+houston_2022 <- houston_wages[houston_wages$year == 2022, ]
+houston_2025 <- houston_wages[houston_wages$year == 2025, ]
+texas_2022_benchmark_gap <- 100 * (15 / texas_2022$hourly_median_nominal - 1)
+houston_2022_benchmark_gap <- 100 * (15 / houston_2022$hourly_median_nominal - 1)
+houston_2025_benchmark_gap <- 100 * (15 / houston_2025$hourly_median_nominal - 1)
+```
+
+For 2022, CSCCE reports a national childcare-worker median of **$11.81**
+per hour from the ACS, compared with OEWS nominal medians of
+`r sprintf("$%.2f", texas_2022$hourly_median_nominal)` in Texas and
+`r sprintf("$%.2f", houston_2022$hourly_median_nominal)` in the Houston
+MSA containing Harris County. Numerically, both OEWS values are lower than
+the national ACS value, and Houston is lower than Texas. However, the ACS
+and OEWS use different surveys, occupational and industry definitions, and
+self-employment coverage: this is national context, not a like-for-like
+geographic comparison. The Houston MSA includes Harris and surrounding
+counties, is not a county-only estimate, and changed boundaries in 2024.
+Table 5 shows the regional gap is mixed across years and percentiles, rather
+than consistently positive.
+
+Using 2022 as the pre-implementation comparison year, a nominal $15 was
+`r sprintf("%.1f%%", houston_2022_benchmark_gap)` above the Houston MSA
+median and `r sprintf("%.1f%%", texas_2022_benchmark_gap)` above the Texas
+median. Both regions' mean and median rose from 2022 to 2025 in nominal and
+May 2026 dollars, with a notable increase in the real median from 2022 to
+2023. In 2025 the Houston median was
+`r sprintf("$%.2f", houston_2025$hourly_median_nominal)` and the mean
+`r sprintf("$%.2f", houston_2025$hourly_mean_nominal)`; the Texas figures
+were `r sprintf("$%.2f", texas_2025$hourly_median_nominal)` and
+`r sprintf("$%.2f", texas_2025$hourly_mean_nominal)`, respectively. Thus,
+$15 nominal was closer to, but still
+`r sprintf("%.1f%%", houston_2025_benchmark_gap)` above, the Houston median.
+It was above the 2025 Houston 10th and 25th percentile wages of
+`r sprintf("$%.2f", houston_2025$hourly_pct10_nominal)` and
+`r sprintf("$%.2f", houston_2025$hourly_pct25_nominal)`. A fixed nominal
+$15 buys less as prices rise; the adjusted benchmark and wages in Figure 2
+preserve the same within-year comparisons as Figure 1. These descriptive
+estimates do not establish causation, statistical significance, living-wage
+adequacy, or wages for Harris County alone.
+
+## Figures 3 and 4: Changes in real median wages
+
+Each area's own 2025 median is its benchmark. Figure 3 shows
+`100 * (year's real median / 2025 real median - 1)`: a negative value means
+that year's median was below the area's 2025 level. Figure 4 shows the
+year-over-year real median change,
+`100 * (current year / previous year - 1)`. A preceding observation is
+required, so the first year of each area has no annual change; in particular,
+the Houston series cannot show a change into 2022. Both figures use
+May 2026 dollars and share a vertical scale across their two panels, but
+the panels have different year ranges.
+
+```{r median-change-data, include=FALSE}
+make_median_changes <- function(wages, region) {
+  wages <- wages[order(wages$year), ]
+  median <- wages$hourly_median_2026_dollars
+  base <- median[wages$year == 2025]
+  if (length(base) != 1L || !is.finite(base) || base <= 0 ||
+      any(!is.finite(median)) || any(median <= 0) ||
+      anyDuplicated(wages$year)) {
+    stop(sprintf("Valid annual medians and a unique 2025 benchmark are required for %s.",
+                 region))
+  }
+  previous <- c(NA_real_, head(median, -1))
+  consecutive <- c(FALSE, diff(wages$year) == 1)
+  data.frame(
+    year = wages$year,
+    region = region,
+    median = median,
+    annual_change = ifelse(consecutive, 100 * (median / previous - 1), NA_real_),
+    versus_2025 = 100 * (median / base - 1),
+    rise_to_2025 = 100 * (base / median - 1)
+  )
+}
+median_changes <- rbind(
+  make_median_changes(texas_wages, "Texas statewide"),
+  make_median_changes(houston_wages, "Houston MSA")
+)
+median_changes$region <- factor(median_changes$region, levels = region_levels)
+
+make_change_figure <- function(measure, title, y_label) {
+  plotted <- median_changes[is.finite(median_changes[[measure]]), ]
+  p <- ggplot(plotted, aes(x = year, y = .data[[measure]])) +
+    geom_hline(yintercept = 0, colour = "#555555", linetype = "dashed") +
+    geom_line(colour = "#005A9C", linewidth = 0.9) +
+    geom_point(data = subset(plotted, region == "Houston MSA"),
+               colour = "#005A9C", size = 1.8) +
+    facet_grid(. ~ region, scales = "free_x") +
+    scale_x_continuous(breaks = function(limits) {
+      if (diff(limits) < 10) 2022:2025 else seq(2000, 2025, by = 5)
+    }) +
+    scale_y_continuous(labels = function(x) paste0(x, "%")) +
+    labs(title = title, subtitle = "Real median hourly wages, May 2026 dollars",
+         x = "OEWS estimate year", y = y_label,
+         caption = "Source: BLS OEWS and national CPI-U. Houston MSA includes Harris County.") +
+    theme_minimal(base_size = 11) +
+    theme(panel.spacing.x = grid::unit(1.2, "lines"),
+          plot.title.position = "plot",
+          plot.background = element_rect(fill = "white", colour = NA))
+  figure <- ggplotGrob(p)
+  panel_columns <- unique(figure$layout$l[grepl("^panel", figure$layout$name)])
+  if (length(panel_columns) != 2L) {
+    stop("Expected two panels in the real median wage change figure.")
+  }
+  figure$widths[panel_columns] <- grid::unit(c(3, 1), "null")
+  figure
+}
+```
+
+### Figure 3: Deviation from each area's 2025 median
+
+```{r median-versus-2025, fig.alt="Texas and Houston real median wages expressed as percentage deviations from each area's own 2025 median."}
+grid::grid.draw(make_change_figure(
+  "versus_2025", "Real median wage relative to 2025",
+  "Deviation from 2025 median"
+))
+```
+
+### Figure 4: Year-over-year change in real median wages
+
+```{r median-annual-change, fig.alt="Year-over-year percentage changes in real median wages for Texas and the Houston metropolitan area."}
+grid::grid.draw(make_change_figure(
+  "annual_change", "Annual change in real median wages",
+  "Change from previous year"
+))
+```
+
+## Tables 1-4: Annual hourly wage estimates
+
+The four tables report the mean and five percentiles separately by geography
+and price basis. Houston is the MSA proxy, not Harris County alone. The extra
+nominal column measures how much $15 exceeds the **median**, as a percentage
+of the median: `100 * (15 / median - 1)`. It is negative if the median
+exceeds $15. The median is used because the instruction does not specify a
+wage statistic; all other wage statistics are shown alongside it.
+
+```{r annual-table-functions, include=FALSE}
+wage_statistics <- c("Mean" = "hourly_mean", "10th" = "hourly_pct10",
+                     "25th" = "hourly_pct25", "Median" = "hourly_median",
+                     "75th" = "hourly_pct75", "90th" = "hourly_pct90")
+make_annual_table <- function(wages, real = FALSE) {
+  suffix <- if (real) "_2026_dollars" else "_nominal"
+  result <- data.frame(Year = wages$year)
+  for (label in names(wage_statistics)) {
+    result[[label]] <- sprintf("$%.2f", wages[[paste0(wage_statistics[[label]], suffix)]])
+  }
+  if (!real) {
+    if (any(!is.finite(wages$hourly_median_nominal)) ||
+        any(wages$hourly_median_nominal <= 0)) {
+      stop("Nominal medians must be positive for the $15 gap calculation.")
+    }
+    result[["$15 vs median (%)"]] <- sprintf("%+.2f%%",
+      100 * (15 / wages$hourly_median_nominal - 1))
+  }
+  result
+}
+render_annual_table <- function(wages, real, caption) {
+  knitr::kable(make_annual_table(wages, real), format = "html",
+               row.names = FALSE, caption = caption)
+}
+```
+
+### Table 1: Texas statewide, nominal wages
+
+```{r texas-nominal-table, results='asis'}
+render_annual_table(texas_wages, FALSE, "Texas statewide nominal hourly wages")
+```
+
+### Table 2: Houston MSA, nominal wages
+
+```{r houston-nominal-table, results='asis'}
+render_annual_table(houston_wages, FALSE, "Houston MSA nominal hourly wages")
+```
+
+### Table 3: Texas statewide, real wages
+
+```{r texas-real-table, results='asis'}
+render_annual_table(texas_wages, TRUE, "Texas statewide hourly wages in May 2026 dollars")
+```
+
+### Table 4: Houston MSA, real wages
+
+```{r houston-real-table, results='asis'}
+render_annual_table(houston_wages, TRUE, "Houston MSA hourly wages in May 2026 dollars")
+```
+
+## Table 5: Houston MSA versus Texas statewide
+
+For each year and statistic, the gap is
+`100 * (Houston MSA wage / Texas statewide wage - 1)`. Positive values
+indicate a higher Houston estimate, negative values a lower one. Both
+estimates are converted by the same national CPI factor, so nominal and
+real percentage gaps are the same. Estimates are descriptive, not tests of
+statistical significance.
+
+```{r regional-gap-table}
+matching_texas <- texas_wages[match(houston_wages$year, texas_wages$year), ]
+if (anyNA(matching_texas$year) ||
+    !identical(matching_texas$year, houston_wages$year)) {
+  stop("Each Houston estimate must have a matching Texas estimate.")
+}
+regional_gap <- data.frame(Year = houston_wages$year)
+for (label in names(wage_statistics)) {
+  field <- paste0(wage_statistics[[label]], "_nominal")
+  if (any(!is.finite(matching_texas[[field]])) ||
+      any(matching_texas[[field]] <= 0) || any(!is.finite(houston_wages[[field]]))) {
+    stop(sprintf("Valid wage estimates are required for the regional gap: %s", label))
+  }
+  regional_gap[[label]] <- sprintf("%+.2f%%",
+    100 * (houston_wages[[field]] / matching_texas[[field]] - 1))
+}
+knitr::kable(regional_gap, format = "html", row.names = FALSE,
+             caption = "Houston MSA versus Texas statewide: percentage wage gap")
+```
+
+## Tables 6-7: Wage changes across county-judge eras
+
+These tables use the **Texas statewide median hourly wage**, not the Houston
+MSA wage or a Harris County-only wage. Texas provides the
+longer series for comparing judge eras. Each row uses the first and last
+available estimates within the judge's term, not necessarily the start and
+end of the term itself. May 2007 is assigned to Ed Emmett, whose term began
+on March 6, 2007. The source does not identify a month for the 1998-2002
+estimates; those years fall entirely within Robert Eckels's term, but the
+1998 endpoint's month remains unknown. There are no wage observations for
+Jon Lindsay's term in this dataset. The 1998 estimate also uses a legacy
+occupation classification and is not necessarily comparable to later years.
+
+Total change is `100 * (end wage / start wage - 1)`. The average annual
+percentage change is the compounded endpoint rate,
+`100 * ((end wage / start wage)^(1 / elapsed years) - 1)`, using the
+difference in estimate years. Because the first endpoint's month is unknown,
+the elapsed years for the Eckels row are approximate. These rates are
+descriptive endpoint comparisons, not evidence that a county judge caused
+statewide wage changes. The overall row compares the first and last available
+years and is not a judge tenure. Nominal changes include price inflation;
+real changes use May 2026 purchasing power. OEWS time-series comparability
+limitations discussed above apply.
+
+```{r judge-wage-table-functions, include=FALSE}
+wage_judges <- data.frame(
+  judge = c("Robert Eckels", "Ed Emmett", "Lina Hidalgo"),
+  start = as.Date(c("1995-01-01", "2007-03-06", "2019-01-01")),
+  end = as.Date(c("2007-03-06", "2019-01-01", "2027-01-01"))
+)
+first_of_year <- as.Date(sprintf("%d-01-01", texas_wages$year))
+last_of_year <- as.Date(sprintf("%d-12-31", texas_wages$year))
+reference_date <- as.Date(sprintf(
+  "%d-%02d-01", texas_wages$year,
+  ifelse(is.na(texas_wages$release_month), 1L, texas_wages$release_month)
+))
+format_wage_period <- function(row) {
+  if (is.na(row$release_month)) {
+    sprintf("%d (month unknown)", row$year)
+  } else {
+    sprintf("%s %d", month.abb[row$release_month], row$year)
+  }
+}
+era_observations <- lapply(seq_len(nrow(wage_judges)), function(i) {
+  term <- wage_judges[i, ]
+  unknown_month <- is.na(texas_wages$release_month)
+  first_in_term <- first_of_year >= term$start & first_of_year < term$end
+  last_in_term <- last_of_year >= term$start & last_of_year < term$end
+  if (any(unknown_month & first_in_term != last_in_term)) {
+    stop(sprintf("An unknown estimate month crosses the term boundary for %s.",
+                 term$judge))
+  }
+  observations <- texas_wages[
+    reference_date >= term$start & reference_date < term$end, , drop = FALSE
+  ]
+  if (nrow(observations) < 2L) {
+    stop(sprintf("At least two wage observations are required for %s.", term$judge))
+  }
+  list(judge = term$judge, term_start = term$start, term_end = term$end - 1,
+       first = observations[1, ], last = observations[nrow(observations), ])
+})
+era_observations[[length(era_observations) + 1L]] <- list(
+  judge = "Overall", term_start = as.Date(NA), term_end = as.Date(NA),
+  first = texas_wages[1, ], last = texas_wages[nrow(texas_wages), ]
+)
+make_era_summary <- function(real = FALSE) {
+  wage_field <- if (real) "hourly_median_2026_dollars" else "hourly_median_nominal"
+  do.call(rbind, lapply(era_observations, function(era) {
+  first <- era$first
+  last <- era$last
+  start_wage <- first[[wage_field]]
+  end_wage <- last[[wage_field]]
+  elapsed_years <- last$year - first$year
+  if (!is.finite(start_wage) || !is.finite(end_wage) ||
+      start_wage <= 0 || end_wage <= 0 || elapsed_years <= 0) {
+    stop(sprintf("Positive wage endpoints and elapsed years are required for %s.",
+                 era$judge))
+  }
+  data.frame(
+    judge = era$judge,
+    term_start = era$term_start,
+    term_end = era$term_end,
+    first_period = format_wage_period(first),
+    last_period = format_wage_period(last),
+    start_wage = start_wage,
+    end_wage = end_wage,
+    total_percent = 100 * (end_wage / start_wage - 1),
+    annual_percent = 100 * ((end_wage / start_wage)^(1 / elapsed_years) - 1)
+  )
+  }))
+}
+make_era_table <- function(real = FALSE) {
+  wage_era_summary <- make_era_summary(real)
+  term_label <- ifelse(
+    is.na(wage_era_summary$term_start), "",
+    paste0("Term: ", format(wage_era_summary$term_start, "%b %Y"), " to ",
+           format(wage_era_summary$term_end, "%b %Y"), "<br>")
+  )
+  data.frame(
+  `County judge and period` = paste0(
+    wage_era_summary$judge, "<br><small>", term_label, "Data: ",
+    wage_era_summary$first_period, " to ", wage_era_summary$last_period,
+    "</small>"
+  ),
+  `Start wage` = sprintf("$%.2f", wage_era_summary$start_wage),
+  `End wage` = sprintf("$%.2f", wage_era_summary$end_wage),
+  `Total change` = sprintf("%+.2f%%", wage_era_summary$total_percent),
+  `Average annual change` = sprintf("%+.2f%%", wage_era_summary$annual_percent),
+  check.names = FALSE
+  )
+}
+render_era_table <- function(real, caption) {
+knitr::kable(
+  make_era_table(real),
+  format = "html",
+  row.names = FALSE,
+  align = c("l", rep("r", 4)),
+  escape = FALSE,
+  caption = caption
+)
+}
+```
+
+### Table 6: Nominal wage changes
+
+```{r judge-nominal-table, results='asis'}
+render_era_table(FALSE, "Texas statewide median hourly wages: nominal endpoint changes")
+```
+
+### Table 7: Real wage changes
+
+```{r judge-real-table, results='asis'}
+render_era_table(TRUE, "Texas statewide median hourly wages: endpoint changes in May 2026 dollars")
+```
+
+## Table 8: Real median wage changes
+
+The table gives both measures plotted in Figures 3 and 4. It also gives the
+increase from each year's median **to** the 2025 median, calculated as
+`100 * (2025 real median / year's real median - 1)`. This is not simply the
+opposite of the deviation from 2025 because its denominator is different.
+An em dash means there is no previous-year observation in the extract.
+
+```{r median-change-table}
+format_change <- function(x) ifelse(is.na(x), "\u2014", sprintf("%+.2f%%", x))
+median_change_table <- data.frame(
+  Year = median_changes$year,
+  Area = as.character(median_changes$region),
+  `Real median` = sprintf("$%.2f", median_changes$median),
+  `Change from prior year` = format_change(median_changes$annual_change),
+  `Deviation from 2025` = format_change(median_changes$versus_2025),
+  `Change to 2025` = format_change(median_changes$rise_to_2025),
+  check.names = FALSE
+)
+knitr::kable(median_change_table, format = "html", row.names = FALSE,
+             caption = "Real median hourly wages and changes, May 2026 dollars")
+```

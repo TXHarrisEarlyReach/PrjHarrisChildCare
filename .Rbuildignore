@@ -6,3 +6,4 @@
 ^data-raw$
 ^vignettes/README\.md$
 ^LOCAL_SETUP\.md$
+^pkgdown$

@@ -1,0 +1,437 @@
+---
+title: "Harris County child care establishments before and after COVID-19"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Harris County child care establishments before and after COVID-19}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 10,
+  fig.height = 6,
+  dpi = 120
+)
+library(ggplot2)
+library(PrjTXEarlyReach)
+```
+
+## Data and definitions
+
+This analysis uses the quarterly Texas Labor Market Information
+[QCEW data](https://texaslmi.com/LMIbyCategory/QCEW) for Harris County child
+care services (NAICS 624410). The package dataset retains the all-ownership
+aggregate from the snapshot downloaded on December 22, 2026; the source
+values may be revised. An establishment
+is an employer worksite, not necessarily a separate firm: a firm can operate
+multiple establishments. These counts do not measure child care slots,
+enrollment, quality, temporary closures, or every informal or self-employed
+provider. They are counts of covered establishments classified in the child
+care industry, not counts of jobs. See
+`?texaslmi_qcew_quarter_establishmentswages` for the dataset and sources.
+
+The observations are sorted by calendar quarter. Each quarterly count is
+plotted on the **15th of its middle month**, a display convention that does
+not imply the count was measured on that day. For the pandemic-era comparison,
+2020 Q1 is the quarter immediately before the observed Q2 decline. It is
+**not a fully pre-pandemic baseline**: Q1 includes the March 2020 order.
+The last complete quarter before that order is 2019 Q4. We measure the
+trough after 2020 Q1 and before the first later quarter at or above the Q1
+level; recovery time is the number of elapsed quarters.
+
+```{r data}
+data("texaslmi_qcew_quarter_establishmentswages", package = "PrjTXEarlyReach")
+establishments <- as.data.frame(texaslmi_qcew_quarter_establishmentswages)
+establishments$year <- as.integer(establishments$year)
+if (anyNA(establishments$year) || anyNA(establishments$quarter_number) ||
+    any(!establishments$quarter_number %in% 1:4) ||
+    anyNA(establishments$area) || any(establishments$area != "Harris") ||
+    anyNA(establishments$industry_code) ||
+    any(establishments$industry_code != "624410") ||
+    anyNA(establishments$establishments) ||
+    any(!is.finite(establishments$establishments)) ||
+    any(establishments$establishments < 0)) {
+  stop("The quarterly data must contain valid years, quarters, and establishment counts.")
+}
+establishments$date <- as.Date(sprintf(
+  "%04d-%02d-15", establishments$year,
+  (establishments$quarter_number - 1L) * 3L + 2L
+))
+establishments <- establishments[order(establishments$date), ]
+establishments$quarter_index <- calendar_period_index(
+  establishments$year, establishments$quarter_number, "quarter"
+)
+if (anyDuplicated(establishments$quarter_index) ||
+    any(diff(establishments$quarter_index) != 1L)) {
+  stop("The establishment series must contain one observation per consecutive quarter.")
+}
+
+quarter_label <- function(date) calendar_period_label(date, "quarter")
+pre_pandemic <- establishments[
+  establishments$year == 2019L & establishments$quarter_number == 4L, ]
+recovery_summary <- pandemic_recovery_summary(
+  establishments,
+  as.Date("2020-02-15"),
+  date_col = "date",
+  value_col = "establishments"
+)
+baseline <- recovery_summary$baseline
+trough <- recovery_summary$trough
+recovery <- recovery_summary$recovery
+decline_period <- recovery_summary$decline_period
+establishments_lost <- recovery_summary$net_lost
+percent_lost <- recovery_summary$percent_lost
+recovery_quarters <- recovery_summary$elapsed_periods
+
+covid_onset <- baseline
+covid_immediately_next <- establishments[
+  establishments$quarter_index == covid_onset$quarter_index + 1L, ]
+if (nrow(covid_immediately_next) != 1L) {
+  stop("The quarter immediately following 2020 Q1 is required.")
+}
+covid_immediate_change <- covid_immediately_next$establishments -
+  covid_onset$establishments
+
+quarter_interval <- 13L
+same_length_before_index <- covid_onset$quarter_index - quarter_interval
+same_length_before <- establishments[
+  establishments$quarter_index == same_length_before_index, ]
+early_reach_quarter_index <- 4L * 2023L + 2L
+early_reach_onset <- establishments[
+  establishments$quarter_index == early_reach_quarter_index, ]
+if (nrow(same_length_before) != 1L || nrow(early_reach_onset) != 1L) {
+  stop("The comparable pre-COVID and Early Reach interval quarters are required.")
+}
+pre_onset_change <- covid_onset$establishments -
+  same_length_before$establishments
+onset_to_er_change <- early_reach_onset$establishments -
+  covid_onset$establishments
+
+first_post_er <- establishments[
+  establishments$quarter_index == early_reach_quarter_index + 1L, ]
+post_er_period <- establishments[
+  establishments$quarter_index >= early_reach_quarter_index + 1L &
+    establishments$year <= 2026L, ]
+if (nrow(first_post_er) != 1L || nrow(post_er_period) == 0L) {
+  stop("Post-Early-Reach quarterly observations are required.")
+}
+post_er_peak <- post_er_period[
+  which.max(post_er_period$establishments), ]
+post_er_increase <- post_er_peak$establishments -
+  first_post_er$establishments
+pre_er_quarter <- establishments[
+  establishments$quarter_index == early_reach_quarter_index - 1L, ]
+if (nrow(pre_er_quarter) != 1L) {
+  stop("The quarter before Early Reach implementation is required.")
+}
+pre_to_peak_increase <- post_er_peak$establishments -
+  pre_er_quarter$establishments
+
+lina_start <- establishments[
+  establishments$year == 2019L & establishments$quarter_number == 1L, ]
+lina_latest <- tail(establishments, 1)
+if (nrow(lina_start) != 1L) {
+  stop("The first Lina Hidalgo-era 2019 quarter is required.")
+}
+lina_first_half <- baseline$establishments - lina_start$establishments
+lina_net_change <- lina_latest$establishments - lina_start$establishments
+lina_total_change <- 100 * lina_net_change / lina_start$establishments
+```
+
+## Key findings
+
+1. **Unlike employment, the establishment series showed no sharp pandemic
+fall.** It recorded only a small, net four-establishment decline from
+2020 Q1 to the immediately following quarter, and it reached 900 or more
+again in 2020 Q3.
+2. **The COVID-onset quarter to the start of Early Reach was a flat period
+after a long rising trend.** Establishments rose by
+`r format(pre_onset_change, big.mark = ",")` from
+`r quarter_label(same_length_before$date)` to
+`r quarter_label(covid_onset$date)`, the matching 13-quarter interval.
+From `r quarter_label(covid_onset$date)` to
+`r quarter_label(early_reach_onset$date)`, the change was only
+`r sprintf("%+d", onset_to_er_change)` establishments.
+3. **The post-Early-Reach period produced a temporary rise before a stable
+range.** From the first complete quarter after ER implementation,
+`r quarter_label(first_post_er$date)`, to the series peak in
+`r quarter_label(post_er_peak$date)`, establishments increased
+`r sprintf("%+d", post_er_increase)` to
+`r format(post_er_peak$establishments, big.mark = ",")`. From the
+immediately preceding quarter, `r quarter_label(pre_er_quarter$date)`, to
+that peak was `r sprintf("%+d", pre_to_peak_increase)` establishments,
+approximately 25-30.
+
+These findings describe the observed count in the child care services
+industry. They do not establish that COVID-19 or Early Reach caused a change,
+because quarterly establishment counts are endpoint observations and no
+counterfactual is available.
+
+## Figure 1: Quarterly establishments over time
+
+Shading identifies the Harris County judge in office; the March 2007
+transition is shown on its actual day. The black vertical line marks the
+March 2020 "Stay Home, Work Safe" order, and the red line marks the June
+2023 start of Early Reach. The dashed horizontal line starts at the 2020 Q1
+pre-decline level and extends to the last observation. These lines and
+judge tenures provide context, not evidence that a policy or judge caused
+changes in establishments. Quarterly observations cannot pinpoint changes
+within a quarter.
+
+```{r plot-functions, include=FALSE}
+judges <- data.frame(
+  judge = factor(
+    c("Jon Lindsay", "Robert Eckels", "Ed Emmett", "Lina Hidalgo"),
+    levels = c("Jon Lindsay", "Robert Eckels", "Ed Emmett", "Lina Hidalgo")
+  ),
+  start = as.Date(c("1975-01-01", "1995-01-01", "2007-03-06", "2019-01-01")),
+  end = as.Date(c("1995-01-01", "2007-03-06", "2019-01-01", "2027-01-01"))
+)
+era_summary <- summarize_judge_eras(
+  establishments,
+  judges,
+  date_col = "date",
+  value_col = "establishments",
+  index_col = "quarter_index"
+)
+era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
+ed_emmett_average <- era_summary$average_period_change[
+  as.character(era_summary$judge) == "Ed Emmett"]
+era_summary$chart_label <- sprintf(
+  "%s\nNet: %s (%+.1f%%)\nAverage: %+.1f per quarter",
+  as.character(era_summary$judge),
+  paste0(ifelse(era_summary$net_change >= 0, "+", "-"),
+         format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)),
+  era_summary$percent_change,
+  era_summary$average_period_change
+)
+events <- data.frame(
+  event = factor(c("Stay Home, Work Safe: March 2020", "Early Reach: June 2023"),
+                 levels = c("Stay Home, Work Safe: March 2020",
+                            "Early Reach: June 2023")),
+  date = as.Date(c("2020-03-01", "2023-06-01"))
+)
+
+establishment_plot <- function(first_quarter, include_era_stats = FALSE) {
+  last_date <- max(establishments$date)
+  plot_end <- seq(last_date, by = "3 months", length.out = 2L)[2]
+  terms <- judges[judges$end > first_quarter & judges$start < plot_end, ]
+  terms$start <- pmax(terms$start, first_quarter)
+  terms$end <- pmin(terms$end, plot_end)
+  plotted <- establishments[establishments$date >= first_quarter, ]
+  plot <- ggplot() +
+    geom_rect(
+      data = terms,
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+      alpha = 0.18
+    ) +
+    geom_line(data = plotted, aes(x = date, y = establishments),
+              colour = "#22577A", linewidth = 0.7) +
+    geom_vline(data = events, aes(xintercept = date, colour = event),
+               linewidth = 0.6) +
+    geom_segment(
+      aes(x = baseline$date, xend = last_date,
+          y = baseline$establishments, yend = baseline$establishments),
+      linetype = "dashed", colour = "#444444", linewidth = 0.5
+    ) +
+    scale_fill_manual(
+      values = c("Jon Lindsay" = "#E8B86D", "Robert Eckels" = "#B7D7A8",
+                 "Ed Emmett" = "#AFC7E8", "Lina Hidalgo" = "#D8B4D8")
+    ) +
+    scale_colour_manual(
+      values = c("Stay Home, Work Safe: March 2020" = "black",
+                 "Early Reach: June 2023" = "red3")
+    ) +
+    scale_x_date(limits = c(first_quarter, plot_end), date_labels = "%Y") +
+    scale_y_continuous(labels = scales::label_number(big.mark = ","),
+                       expand = expansion(mult = c(0.18, 0.18))) +
+    labs(x = NULL, y = "Covered establishments", fill = "County judge",
+         colour = "Event",
+         caption = "Source: Texas LMI QCEW, Harris County, NAICS 624410.") +
+    theme_minimal(base_size = 11) +
+    theme(legend.position = "bottom", legend.box = "vertical",
+          plot.background = element_rect(fill = "white", colour = NA))
+  if (include_era_stats) {
+    plot <- plot +
+      geom_label(
+        data = era_summary,
+        aes(x = midpoint, y = min(establishments$establishments) - 60,
+            label = chart_label),
+        size = 2.5, lineheight = 0.95,
+        label.padding = grid::unit(0.15, "lines"),
+        show.legend = FALSE
+      )
+  }
+  plot
+}
+```
+
+```{r full-history, fig.alt="Quarterly Harris County child care establishment counts from 1990 through the latest observation, with county judge terms and event markers."}
+establishment_plot(min(establishments$date), include_era_stats = TRUE) +
+  labs(title = "Harris County child care establishments",
+       subtitle = "Full quarterly series; judge-era labels show net and average quarterly changes")
+```
+
+The series increased from
+`r format(establishments$establishments[1], big.mark = ",")` establishments
+in `r quarter_label(establishments$date[1])` to
+`r format(tail(establishments$establishments, 1), big.mark = ",")` in
+`r quarter_label(tail(establishments$date, 1))`. These are covered worksite
+counts, not the number of children served or available child care places.
+
+## Figure 2: The pandemic-era decline and recovery
+
+```{r recent-history, fig.alt="Quarterly Harris County child care establishment counts since 2016, annotated with the 2020 decline and first return to the 2020 Q1 level."}
+establishment_plot(as.Date("2016-02-15")) +
+  geom_point(
+    data = rbind(trough, recovery), aes(x = date, y = establishments),
+    colour = "#22577A", size = 2
+  ) +
+  annotate(
+    "label", x = as.Date("2017-01-01"), y = trough$establishments * 0.91,
+    label = sprintf("Fall: %.1f%%\n(%s establishments)",
+                    percent_lost, format(establishments_lost, big.mark = ",")),
+    hjust = 0, size = 3.3
+  ) +
+  annotate(
+    "segment", x = as.Date("2018-06-01"), y = trough$establishments * 0.91,
+    xend = trough$date, yend = trough$establishments,
+    arrow = grid::arrow(length = grid::unit(0.12, "inches")), colour = "#444444"
+  ) +
+  annotate(
+    "label", x = as.Date("2021-05-01"), y = baseline$establishments * 1.06,
+    label = sprintf("First return: %s\n%d quarters from 2020 Q1",
+                    quarter_label(recovery$date), recovery_quarters),
+    hjust = 0, size = 3.3
+  ) +
+  annotate(
+    "segment", x = as.Date("2021-05-01"), y = baseline$establishments * 1.06,
+    xend = recovery$date, yend = recovery$establishments,
+    arrow = grid::arrow(length = grid::unit(0.12, "inches")), colour = "#444444"
+  ) +
+  labs(title = "Harris County child care establishments since 2016",
+       subtitle = "Pandemic-era decline and first return to the 2020 Q1 level")
+```
+
+The last fully pre-pandemic quarter, 2019 Q4, recorded
+`r format(pre_pandemic$establishments, big.mark = ",")` establishments.
+The count was `r format(baseline$establishments, big.mark = ",")` in
+2020 Q1, then fell to `r format(trough$establishments, big.mark = ",")`
+in `r quarter_label(trough$date)`: a net decline of
+`r format(establishments_lost, big.mark = ",")` establishments, or
+`r sprintf("%.1f", percent_lost)`%. It first reached or exceeded the Q1
+level in `r quarter_label(recovery$date)`, with
+`r format(recovery$establishments, big.mark = ",")` establishments,
+`r recovery_quarters` quarters after 2020 Q1.
+`r if (min(decline_period$establishments) >= pre_pandemic$establishments) "The count did not fall below the 2019 Q4 level during this decline." else "The count also fell below the 2019 Q4 level during this decline."`
+A net change in counts is not a count of
+individual closures, and first return does not imply the series stayed
+above the baseline: the latest observation is
+`r if (tail(establishments$establishments, 1) >= baseline$establishments) "at or above" else "below"`
+the 2020 Q1 level.
+
+The exact change in the quarter after 2020 Q1 was
+`r sprintf("%+d", covid_immediate_change)` establishments. Thus the
+pandemic onset quarter cannot be described as a sharp drop in the same way
+as monthly employment. In contrast, the preceding 13-quarter period from
+`r quarter_label(same_length_before$date)` to
+`r quarter_label(covid_onset$date)` added
+`r format(pre_onset_change, big.mark = ",")` establishments, while the
+same-length interval from the onset quarter to
+`r quarter_label(early_reach_onset$date)` was nearly flat, changing
+`r sprintf("%+d", onset_to_er_change)`. That pause broke the prior
+upward trend.
+
+Early Reach began during 2023 Q2. The first complete later quarter was
+2023 Q3, with `r format(first_post_er$establishments, big.mark = ",")`
+establishments. The series then rose to
+`r format(post_er_peak$establishments, big.mark = ",")` in
+`r quarter_label(post_er_peak$date)`, an increase of
+`r sprintf("%+d", post_er_increase)` establishments from 2023 Q3. Relative
+to 2023 Q1, immediately before the implementation period, the peak was
+`r sprintf("%+d", pre_to_peak_increase)` establishments higher. It remained
+at a relatively high level afterward rather than continuing to increase
+steadily: the latest 2026 Q2 count was
+`r format(lina_latest$establishments, big.mark = ",")`.
+
+## Table 1: Establishment changes across county-judge eras
+
+Each quarterly observation is assigned to the judge in office on the 15th
+of the quarter's middle month, solely as a consistent assignment convention.
+For example, 2007 Q1 is assigned to Robert Eckels because February 15
+precedes the March 6 transition; the quarter itself spans both tenures. The table
+compares the first and last available counts assigned to each judge. Total
+percentage change is relative to the first observed quarter. The average
+quarterly percentage change is the compounded endpoint rate:
+`100 * ((end count / start count)^(1 / elapsed quarters) - 1)`. It is not
+an arithmetic average of quarter-to-quarter percentage changes or a
+regression estimate. Figure 1 instead labels the endpoint difference
+divided by elapsed quarters, in establishments per quarter.
+
+The series begins in 1990 Q1, partway through Jon Lindsay's term; the
+latest snapshot may not extend through the end of Lina Hidalgo's term.
+Observations spanning different term lengths should not be interpreted as
+evidence of a judge's or policy's causal effect.
+
+Across Lina Hidalgo's observed period, covered establishments increased
+from `r format(lina_start$establishments, big.mark = ",")` in 2019 Q1 to
+`r format(lina_latest$establishments, big.mark = ",")` in
+`r quarter_label(lina_latest$date)`, a net gain of
+`r format(lina_net_change, big.mark = ",")` establishments or
+`r sprintf("%.1f", lina_total_change)`%. Of that total, roughly the first
+half occurred by the 2020 Q1 onset, with a gain of
+`r format(lina_first_half, big.mark = ",")`; the remainder accumulated
+later. The post-ER rise brought the series from 916 in 2023 Q3 to the 931
+peak in 2024 Q3. This is a slower observed pace than Ed Emmett's era,
+during which the establishment count rose from 770 to 870, at
+`r sprintf("%.2f", era_summary$average_period_change[
+  era_summary$judge == "Ed Emmett"][1])` establishments per quarter on
+the endpoint convention used by the table.
+
+```{r judge-era-table}
+era_table <- data.frame(
+  Judge = paste0(
+    as.character(era_summary$judge), "<br><small>",
+    vapply(era_summary$start_date, quarter_label, character(1)), " to ",
+    vapply(era_summary$end_date, quarter_label, character(1)), "</small>"
+  ),
+  `Start establishments` = format(era_summary$start_value, big.mark = ",",
+                                   trim = TRUE),
+  `End establishments` = format(era_summary$end_value, big.mark = ",",
+                                 trim = TRUE),
+  `Net change` = paste0(
+    ifelse(era_summary$net_change >= 0, "+", "-"),
+    format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)
+  ),
+  `Total change` = sprintf("%+.1f%%", era_summary$percent_change),
+  `Average quarterly change (%)` =
+    sprintf("%+.2f%%", era_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(
+  era_table,
+  format = "html",
+  row.names = FALSE,
+  col.names = c("County judge and observed period", "Start establishments",
+                "End establishments", "Net change", "Total change",
+                "Average quarterly change (%)"),
+  align = c("l", "r", "r", "r", "r", "r"),
+  escape = FALSE,
+  caption = "Endpoint establishment changes over the observed portion of each judge's term"
+)
+```
+
+The largest net gain occurred during
+`r as.character(era_summary$judge[which.max(era_summary$net_change)])`
+(`r format(max(era_summary$net_change), big.mark = ",")` establishments),
+and the largest total percentage increase during
+`r as.character(era_summary$judge[which.max(era_summary$percent_change)])`
+(`r sprintf("%.1f%%", max(era_summary$percent_change))`). The largest
+average quarterly increase in count occurred during
+`r as.character(era_summary$judge[which.max(era_summary$average_period_change)])`
+(`r sprintf("%.1f", max(era_summary$average_period_change))` establishments
+per quarter). These describe endpoints and do not attribute changes to a
+judge or policy.
