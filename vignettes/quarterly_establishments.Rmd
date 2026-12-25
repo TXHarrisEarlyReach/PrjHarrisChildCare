@@ -435,3 +435,36 @@ average quarterly increase in count occurred during
 (`r sprintf("%.1f", max(era_summary$average_period_change))` establishments
 per quarter). These describe endpoints and do not attribute changes to a
 judge or policy.
+
+## Table 2: Quarterly establishments and employment during Lina Hidalgo's tenure
+
+This table lists each available quarter from 2019 Q1, the first quarter of
+Lina Hidalgo's tenure, through the latest observation. QCEW's quarterly
+average employment is the average of the three monthly covered-employment
+counts; it is a count of covered jobs, not necessarily unique workers.
+
+```{r lina-quarterly-table}
+lina_quarters <- establishments[
+  establishments$date >= as.Date("2019-01-01") &
+    establishments$date < as.Date("2027-01-01"),
+  c("date", "establishments", "average_employment")
+]
+if (nrow(lina_quarters) == 0L || anyNA(lina_quarters$average_employment)) {
+  stop("Lina Hidalgo-era quarterly establishment and employment data are required.")
+}
+lina_quarter_table <- data.frame(
+  Quarter = vapply(lina_quarters$date, quarter_label, character(1)),
+  Establishments = format(lina_quarters$establishments, big.mark = ",",
+                          trim = TRUE),
+  `Employed workers (quarterly average)` =
+    format(lina_quarters$average_employment, big.mark = ",", trim = TRUE),
+  check.names = FALSE
+)
+knitr::kable(
+  lina_quarter_table,
+  format = "html",
+  row.names = FALSE,
+  align = c("l", "r", "r"),
+  caption = "Quarterly child care establishments and average covered employment during Lina Hidalgo's tenure"
+)
+```

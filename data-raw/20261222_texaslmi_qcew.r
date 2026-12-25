@@ -126,6 +126,10 @@ texaslmi_qcew_quarter_establishmentswages <- qcew_clean %>%
     establishments = Establishments,
     firms = Firms,
     average_employment = `Average Employment`,
+    workers_per_establishment =
+      ifelse(Establishments > 0,
+             `Average Employment` / Establishments,
+             NA_real_),
     average_weekly_wage = `Average Weekly Wage`,
     total_wages = `Total Wages`
   )
@@ -135,7 +139,16 @@ stopifnot(
   nrow(distinct(
     texaslmi_qcew_quarter_establishmentswages,
     year, period
-  )) == 146
+  )) == 146,
+  all(is.finite(
+    texaslmi_qcew_quarter_establishmentswages$workers_per_establishment
+  )),
+  all(texaslmi_qcew_quarter_establishmentswages$workers_per_establishment >= 0),
+  identical(
+    texaslmi_qcew_quarter_establishmentswages$workers_per_establishment,
+    texaslmi_qcew_quarter_establishmentswages$average_employment /
+      texaslmi_qcew_quarter_establishmentswages$establishments
+  )
 )
 
 # Monthly file: pivot the three month-specific employment columns to one row

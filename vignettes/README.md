@@ -180,6 +180,14 @@ Fact 3, there was a rise after ER start leading to an increase in about 25 estab
 
 These key findings, should be discussed in details in the main text around tables and figures, but should also be succincintly and clearly stated, using my language as template at the beginning of the results section.
 
+## Analyze worker per establishment. 
+
+We have from the `vignettes/quarterly_establishments.Rmd` analysis the number of establishments per quarter. And we analyzed in `vignettes/monthly_employment.Rmd` the number of workers per month. Both in Harris county. 
+
+Now we want to analyze the quarterly number of childcare workers per establishment in Harris County. That should be obtained by a simple division. Actually, go back to the original `data-raw/20261222_texaslmi_qcew.r`, and add this in to the `data/texaslmi_qcew_quarter_establishmentswages.rda` data generation, and corresponding documentation inside `R/data.R` file. 
+
+Generate figures and tables for `vignettes/quarterly_worker_per_establishments.Rmd` to mimic the figure and table structure in `vignettes/quarterly_establishments.Rmd` and using `data/texaslmi_qcew_quarter_establishmentswages.rda` as an input. Discuss the findings in each section, and summarize the findings at the top of the file.
+
 ## Functioalization
 
 Go through the work that we just did, to generate these vignettes, are there some tasks that could be shared across the vignette? identify them, create R functions, and put them in R folder, organize under appropriate file names, and provide clear and detailed roxygen documentations, and re-run cite. The site reference page should document the shared functions along with the datasets. Generate small tests for the core functions that deliver the vignette analysis.
