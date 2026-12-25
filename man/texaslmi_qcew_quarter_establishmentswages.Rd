@@ -4,7 +4,7 @@
 \alias{texaslmi_qcew_quarter_establishmentswages}
 \title{Quarterly Texas LMI QCEW Data for Harris County Child Care}
 \format{
-A data frame with 146 rows and 13 variables:
+A data frame with 146 rows and 14 variables:
 \describe{
 \item{year}{Calendar year, stored as text.}
 \item{period}{Quarter code, stored as text: "01" through "04".}
@@ -17,6 +17,11 @@ A data frame with 146 rows and 13 variables:
 \item{establishments}{Quarterly number of employer establishments.}
 \item{firms}{Quarterly number of firms.}
 \item{average_employment}{Average employment across the quarter.}
+\item{workers_per_establishment}{Derived average covered jobs per employer
+establishment, calculated as
+\code{average_employment / establishments}. This is a ratio of quarterly
+administrative averages, not a count of unique workers at a specific
+worksite, a child-to-worker ratio, or a measure of direct-care staffing.}
 \item{average_weekly_wage}{Average weekly wage per average covered job,
 in dollars per week. QCEW computes this as quarterly total wages divided
 by average employment and 13 weeks. This is not an hourly wage; QCEW
@@ -50,6 +55,9 @@ workbook fields. They are not combined with OEWS, LAUS, CES, projections,
 staffing patterns, or any other Texas LMI product. QCEW does not report
 hours worked in this table; hourly wages cannot be inferred without an
 hours measure for the same covered jobs.}
+\item{workers_per_establishment}{Derived locally from
+\code{average_employment / establishments}. It is calculated only for
+positive establishment counts; no separate source measure is used.}
 }
 }
 \description{
