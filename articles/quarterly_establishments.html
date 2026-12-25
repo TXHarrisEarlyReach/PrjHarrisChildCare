@@ -35,6 +35,7 @@
 <li><a class="dropdown-item" href="../articles/hourly_wage.html">Childcare worker hourly wages in Texas</a></li>
     <li><a class="dropdown-item" href="../articles/monthly_employment.html">Harris County child care employment before and after COVID-19</a></li>
     <li><a class="dropdown-item" href="../articles/quarterly_establishments.html">Harris County child care establishments before and after COVID-19</a></li>
+    <li><a class="dropdown-item" href="../articles/quarterly_worker_per_establishments.html">Harris County child care workers per establishment</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../authors.html">UH-ER team</a></li>
@@ -356,22 +357,22 @@ Endpoint establishment changes over the observed portion of each judge’s
 term
 </caption>
 <thead><tr>
-<th style="text-align:left;">
+<th scope="col" style="text-align:left;">
 County judge and observed period
 </th>
-<th style="text-align:right;">
+<th scope="col" style="text-align:right;">
 Start establishments
 </th>
-<th style="text-align:right;">
+<th scope="col" style="text-align:right;">
 End establishments
 </th>
-<th style="text-align:right;">
+<th scope="col" style="text-align:right;">
 Net change
 </th>
-<th style="text-align:right;">
+<th scope="col" style="text-align:right;">
 Total change
 </th>
-<th style="text-align:right;">
+<th scope="col" style="text-align:right;">
 Average quarterly change (%)
 </th>
 </tr></thead>
@@ -464,6 +465,389 @@ Lindsay (50.3%). The largest average quarterly increase in count
 occurred during Jon Lindsay (9.7 establishments per quarter). These
 describe endpoints and do not attribute changes to a judge or
 policy.</p>
+</div>
+<div class="section level2">
+<h2 id="table-2-quarterly-establishments-and-employment-during-lina-hidalgos-tenure">Table 2: Quarterly establishments and employment during Lina
+Hidalgo’s tenure<a class="anchor" aria-label="anchor" href="#table-2-quarterly-establishments-and-employment-during-lina-hidalgos-tenure"></a>
+</h2>
+<p>This table lists each available quarter from 2019 Q1, the first
+quarter of Lina Hidalgo’s tenure, through the latest observation. QCEW’s
+quarterly average employment is the average of the three monthly
+covered-employment counts; it is a count of covered jobs, not
+necessarily unique workers.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lina_quarters</span> <span class="op">&lt;-</span> <span class="va">establishments</span><span class="op">[</span></span>
+<span>  <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-01-01"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2027-01-01"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"establishments"</span>, <span class="st">"average_employment"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">lina_quarters</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">lina_quarters</span><span class="op">$</span><span class="va">average_employment</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"Lina Hidalgo-era quarterly establishment and employment data are required."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">lina_quarter_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Quarter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">lina_quarters</span><span class="op">$</span><span class="va">date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Establishments <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">lina_quarters</span><span class="op">$</span><span class="va">establishments</span>, big.mark <span class="op">=</span> <span class="st">","</span>,</span>
+<span>                          trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `Employed workers (quarterly average)` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">lina_quarters</span><span class="op">$</span><span class="va">average_employment</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="va">lina_quarter_table</span>,</span>
+<span>  format <span class="op">=</span> <span class="st">"html"</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Quarterly child care establishments and average covered employment during Lina Hidalgo's tenure"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Quarterly child care establishments and average covered employment
+during Lina Hidalgo’s tenure
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Quarter
+</th>
+<th scope="col" style="text-align:right;">
+Establishments
+</th>
+<th scope="col" style="text-align:right;">
+Employed workers (quarterly average)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+2019 Q1
+</td>
+<td style="text-align:right;">
+876
+</td>
+<td style="text-align:right;">
+13,324
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2019 Q2
+</td>
+<td style="text-align:right;">
+879
+</td>
+<td style="text-align:right;">
+13,599
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2019 Q3
+</td>
+<td style="text-align:right;">
+899
+</td>
+<td style="text-align:right;">
+13,580
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2019 Q4
+</td>
+<td style="text-align:right;">
+886
+</td>
+<td style="text-align:right;">
+13,505
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q1
+</td>
+<td style="text-align:right;">
+900
+</td>
+<td style="text-align:right;">
+13,457
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q2
+</td>
+<td style="text-align:right;">
+896
+</td>
+<td style="text-align:right;">
+10,163
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q3
+</td>
+<td style="text-align:right;">
+906
+</td>
+<td style="text-align:right;">
+10,481
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q4
+</td>
+<td style="text-align:right;">
+911
+</td>
+<td style="text-align:right;">
+10,768
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q1
+</td>
+<td style="text-align:right;">
+903
+</td>
+<td style="text-align:right;">
+10,684
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q2
+</td>
+<td style="text-align:right;">
+894
+</td>
+<td style="text-align:right;">
+11,188
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q3
+</td>
+<td style="text-align:right;">
+897
+</td>
+<td style="text-align:right;">
+11,615
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q4
+</td>
+<td style="text-align:right;">
+894
+</td>
+<td style="text-align:right;">
+11,769
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q1
+</td>
+<td style="text-align:right;">
+904
+</td>
+<td style="text-align:right;">
+11,839
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q2
+</td>
+<td style="text-align:right;">
+901
+</td>
+<td style="text-align:right;">
+12,780
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q3
+</td>
+<td style="text-align:right;">
+906
+</td>
+<td style="text-align:right;">
+13,261
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q4
+</td>
+<td style="text-align:right;">
+904
+</td>
+<td style="text-align:right;">
+13,203
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q1
+</td>
+<td style="text-align:right;">
+903
+</td>
+<td style="text-align:right;">
+13,356
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q2
+</td>
+<td style="text-align:right;">
+896
+</td>
+<td style="text-align:right;">
+13,766
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q3
+</td>
+<td style="text-align:right;">
+916
+</td>
+<td style="text-align:right;">
+13,678
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q4
+</td>
+<td style="text-align:right;">
+922
+</td>
+<td style="text-align:right;">
+13,631
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q1
+</td>
+<td style="text-align:right;">
+923
+</td>
+<td style="text-align:right;">
+13,616
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q2
+</td>
+<td style="text-align:right;">
+929
+</td>
+<td style="text-align:right;">
+13,951
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q3
+</td>
+<td style="text-align:right;">
+931
+</td>
+<td style="text-align:right;">
+13,753
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q4
+</td>
+<td style="text-align:right;">
+919
+</td>
+<td style="text-align:right;">
+13,647
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q1
+</td>
+<td style="text-align:right;">
+926
+</td>
+<td style="text-align:right;">
+13,524
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q2
+</td>
+<td style="text-align:right;">
+923
+</td>
+<td style="text-align:right;">
+13,703
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q3
+</td>
+<td style="text-align:right;">
+918
+</td>
+<td style="text-align:right;">
+13,421
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q4
+</td>
+<td style="text-align:right;">
+917
+</td>
+<td style="text-align:right;">
+13,308
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2026 Q1
+</td>
+<td style="text-align:right;">
+930
+</td>
+<td style="text-align:right;">
+13,487
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2026 Q2
+</td>
+<td style="text-align:right;">
+926
+</td>
+<td style="text-align:right;">
+13,616
+</td>
+</tr>
+</tbody>
+</table>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

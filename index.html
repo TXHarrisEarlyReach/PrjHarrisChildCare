@@ -37,6 +37,7 @@
 <li><a class="dropdown-item" href="articles/hourly_wage.html">Childcare worker hourly wages in Texas</a></li>
     <li><a class="dropdown-item" href="articles/monthly_employment.html">Harris County child care employment before and after COVID-19</a></li>
     <li><a class="dropdown-item" href="articles/quarterly_establishments.html">Harris County child care establishments before and after COVID-19</a></li>
+    <li><a class="dropdown-item" href="articles/quarterly_worker_per_establishments.html">Harris County child care workers per establishment</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="authors.html">UH-ER team</a></li>
@@ -56,6 +57,66 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="prjharrischildcare">PrjHarrisChildCare<a class="anchor" aria-label="anchor" href="#prjharrischildcare"></a>
 </h1></div>
+<p>We analyze two data sources QCEW for employment and establishment counts, and OEWS for the distribution of hourly wages of child care workers.</p>
+<div class="section level2">
+<h2 id="covid-19-and-child-care-in-harris-county">COVID-19 and Child Care in Harris County<a class="anchor" aria-label="anchor" href="#covid-19-and-child-care-in-harris-county"></a>
+</h2>
+<p>To help address the following question:</p>
+<ul>
+<li>How did ER address negative COVID-19 impacts for child care business owners?</li>
+<li>Did ER have any impacts on the labor market for child care locally?</li>
+<li>Did ER strengthen the local child care market?</li>
+<li>Would expanding ER improve the viability of the local child care market?</li>
+<li>Did ER have any impacts on child care deserts?</li>
+</ul>
+<p>We discuss the trends in child care employment and center count in Harris County, before, during, and after the COVID-19 pandemic. These do not address the question of how ER impacted the treated centers, but puts the scale and the timing of the ER program in the context of the larger impact that COVID-19 had on the child care sector in Harris County.</p>
+<p>Our results are based on the analysis of QCEW and OEWS data, and our analysis details and tables and figures are contained in the following articles pages:</p>
+<ul>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/articles/hourly_wage.html">Hourly wages</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/articles/monthly_employment.html">Monthly employment</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/articles/quarterly_establishments.html">Quarterly establishments</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/articles/quarterly_worker_per_establishments.html">Workers per establishment</a></li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="data-sources">Data Sources<a class="anchor" aria-label="anchor" href="#data-sources"></a>
+</h2>
+<p>See our reference pages for four datasets:</p>
+<ul>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/texaslmi_qcew_month_employment.html">Monthly QCEW employment data</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/texaslmi_qcew_quarter_establishmentswages.html">Quarterly QCEW establishments and wages data</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/bls_oews_texas_childcare_wages.html">Texas OEWS childcare wages</a></li>
+<li><a href="https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/bls_oews_houston_msa_childcare_wages.html">Houston MSA OEWS childcare wages</a></li>
+</ul>
+<div class="section level3">
+<h3 id="qcew">QCEW<a class="anchor" aria-label="anchor" href="#qcew"></a>
+</h3>
+<p>QCEW (Quarterly Census of Employment and Wages) filtered to <a href="https://www.naics.com/naics-code-description/?code=624410" class="external-link">NAICS 624410</a>, “Child Care Services,” and for Harris County specficially.</p>
+<p>From NAICS website:</p>
+<ul>
+<li>624410 - Child Day Care Services: This industry comprises establishments primarily engaged in providing day care of infants or children. These establishments generally care for preschool children, but may care for older children when they are not in school and may also offer pre-kindergarten and/or kindergarten educational programs.</li>
+<li>
+<a href="https://www.bls.gov/cew/overview.htm" class="external-link">QCEW</a>: The Quarterly Census of Employment and Wages (QCEW) program publishes a quarterly count of employment and wages reported by employers covering more than 95 percent of U.S. jobs available at the county, state, and national levels by detailed industry.</li>
+<li>Unemployment insurance is data source: QCEW produces a comprehensive tabulation of data on the number of establishments, monthly employment and quarterly wages for workers covered by State unemployment insurance (UI) laws and Federal workers covered by the Unemployment Compensation for Federal Employees (UCFE) program.</li>
+<li>What is an <a href="https://www.bls.gov/opub/hom/cew/concepts.htm" class="external-link">establishment vs a firm</a>: Establishments are typically at one physical location and engaged in one, or predominantly one, type of economic activity for which a single industrial classification may be applied. An establishment is in contrast to a firm, or a company, which is a business and may consist of one or more establishments, where each establishment may participate in a different predominant economic activity.</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="oews">OEWS<a class="anchor" aria-label="anchor" href="#oews"></a>
+</h3>
+<p>OEWS (Occupational Employment and Wage Statisticss) filtered to <a href="https://www.bls.gov/oes/2023/may/oes399011.htm" class="external-link">SOC 39-9011</a>, “Child Care Workers,” filtered to Texas for a longer time span, and just the Houston/Harris-County for more recent year information. We complement these information with BLS CPI-U to generate real wages from the nominal wages in OEWS. These data includes mean, median, and key quantiles of hourly wages.</p>
+<p>From BLS website:</p>
+<ul>
+<li>
+<a href="https://www.bls.gov/oes/2023/may/oes399011.htm" class="external-link">39-9011 Childcare Workers</a>: Attend to children at schools, businesses, private households, and childcare institutions. Perform a variety of tasks, such as dressing, feeding, bathing, and overseeing play. Excludes “Preschool Teachers, Except Special Education” (25-2011) and “Teaching Assistants, Preschool, Elementary, Middle, and Secondary School, Except Special Education” (25-9042).</li>
+<li>
+<a href="https://www.bls.gov/opub/hom/oews/concepts.htm" class="external-link">Wages</a>: The OEWS program annually publishes employment and wage estimates by occupation for wage and salary jobs in nonfarm establishments in the United States.</li>
+<li>Survey: The OEWS survey measures employment and wages by occupation for wage and salary employees in nonfarm establishments. The survey excludes most of the agricultural sector, private household employers, and the self-employed.</li>
+<li>
+<a href="https://www.bls.gov/oes/methods_24.pdf" class="external-link">Sample</a>: The OEWS survey is a cooperative effort between the Bureau of Labor Statistics (BLS) and the state workforce agencies (SWAs). BLS funds the survey and provides the procedures and technical support, while the SWAs collect most of the data. OEWS estimates are constructed from a probability sample of about 1.1 million establishments. Each year, 2 semiannual panels of approximately 186,000 to 189,000 sampled establishments are contacted, one panel in May and the other in November. Responses are obtained online or by mail, email, telephone, or personal visit. For a given panel, most sampled establishments initially receive a letter or email with instructions for reporting their data electronically. At approximately 4-week intervals, nonrespondents receive up to three additional mailings of a survey questionnaire or letter with instructions for reporting electronically. Nonrespondents may also be contacted by phone or email. For more information about OEWS data collection, see the OEWS survey respondents webpage.</li>
+</ul>
+</div>
+</div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

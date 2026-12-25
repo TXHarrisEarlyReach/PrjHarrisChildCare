@@ -15,7 +15,7 @@ every informal or self-employed provider or worker.
 
 ## Format
 
-A data frame with 146 rows and 13 variables:
+A data frame with 146 rows and 14 variables:
 
 - year:
 
@@ -60,6 +60,14 @@ A data frame with 146 rows and 13 variables:
 - average_employment:
 
   Average employment across the quarter.
+
+- workers_per_establishment:
+
+  Derived average covered jobs per employer establishment, calculated as
+  `average_employment / establishments`. This is a ratio of quarterly
+  administrative averages, not a count of unique workers at a specific
+  worksite, a child-to-worker ratio, or a measure of direct-care
+  staffing.
 
 - average_weekly_wage:
 
@@ -110,6 +118,12 @@ Variable provenance:
   other Texas LMI product. QCEW does not report hours worked in this
   table; hourly wages cannot be inferred without an hours measure for
   the same covered jobs.
+
+- workers_per_establishment:
+
+  Derived locally from `average_employment / establishments`. It is
+  calculated only for positive establishment counts; no separate source
+  measure is used.
 
 ## Details
 
@@ -184,7 +198,7 @@ overview: <https://www.bls.gov/cew/overview.htm>. 2022 NAICS 624410:
 
 ``` r
 head(texaslmi_qcew_quarter_establishmentswages)
-#> # A tibble: 6 × 13
+#> # A tibble: 6 × 14
 #>   year  period quarter_number area   area_number industry_code industry    level
 #>   <chr> <chr>           <int> <chr>  <chr>       <chr>         <chr>       <chr>
 #> 1 1990  02                  2 Harris 000201      624410        Child Care… 6    
@@ -193,6 +207,7 @@ head(texaslmi_qcew_quarter_establishmentswages)
 #> 4 1992  02                  2 Harris 000201      624410        Child Care… 6    
 #> 5 1993  03                  3 Harris 000201      624410        Child Care… 6    
 #> 6 1994  01                  1 Harris 000201      624410        Child Care… 6    
-#> # ℹ 5 more variables: establishments <dbl>, firms <dbl>,
-#> #   average_employment <dbl>, average_weekly_wage <dbl>, total_wages <dbl>
+#> # ℹ 6 more variables: establishments <dbl>, firms <dbl>,
+#> #   average_employment <dbl>, workers_per_establishment <dbl>,
+#> #   average_weekly_wage <dbl>, total_wages <dbl>
 ```

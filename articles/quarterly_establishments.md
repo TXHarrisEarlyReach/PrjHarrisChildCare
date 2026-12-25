@@ -309,3 +309,74 @@ and the largest total percentage increase during Jon Lindsay (50.3%).
 The largest average quarterly increase in count occurred during Jon
 Lindsay (9.7 establishments per quarter). These describe endpoints and
 do not attribute changes to a judge or policy.
+
+## Table 2: Quarterly establishments and employment during Lina Hidalgo’s tenure
+
+This table lists each available quarter from 2019 Q1, the first quarter
+of Lina Hidalgo’s tenure, through the latest observation. QCEW’s
+quarterly average employment is the average of the three monthly
+covered-employment counts; it is a count of covered jobs, not
+necessarily unique workers.
+
+``` r
+
+lina_quarters <- establishments[
+  establishments$date >= as.Date("2019-01-01") &
+    establishments$date < as.Date("2027-01-01"),
+  c("date", "establishments", "average_employment")
+]
+if (nrow(lina_quarters) == 0L || anyNA(lina_quarters$average_employment)) {
+  stop("Lina Hidalgo-era quarterly establishment and employment data are required.")
+}
+lina_quarter_table <- data.frame(
+  Quarter = vapply(lina_quarters$date, quarter_label, character(1)),
+  Establishments = format(lina_quarters$establishments, big.mark = ",",
+                          trim = TRUE),
+  `Employed workers (quarterly average)` =
+    format(lina_quarters$average_employment, big.mark = ",", trim = TRUE),
+  check.names = FALSE
+)
+knitr::kable(
+  lina_quarter_table,
+  format = "html",
+  row.names = FALSE,
+  align = c("l", "r", "r"),
+  caption = "Quarterly child care establishments and average covered employment during Lina Hidalgo's tenure"
+)
+```
+
+| Quarter | Establishments | Employed workers (quarterly average) |
+|:--------|---------------:|-------------------------------------:|
+| 2019 Q1 |            876 |                               13,324 |
+| 2019 Q2 |            879 |                               13,599 |
+| 2019 Q3 |            899 |                               13,580 |
+| 2019 Q4 |            886 |                               13,505 |
+| 2020 Q1 |            900 |                               13,457 |
+| 2020 Q2 |            896 |                               10,163 |
+| 2020 Q3 |            906 |                               10,481 |
+| 2020 Q4 |            911 |                               10,768 |
+| 2021 Q1 |            903 |                               10,684 |
+| 2021 Q2 |            894 |                               11,188 |
+| 2021 Q3 |            897 |                               11,615 |
+| 2021 Q4 |            894 |                               11,769 |
+| 2022 Q1 |            904 |                               11,839 |
+| 2022 Q2 |            901 |                               12,780 |
+| 2022 Q3 |            906 |                               13,261 |
+| 2022 Q4 |            904 |                               13,203 |
+| 2023 Q1 |            903 |                               13,356 |
+| 2023 Q2 |            896 |                               13,766 |
+| 2023 Q3 |            916 |                               13,678 |
+| 2023 Q4 |            922 |                               13,631 |
+| 2024 Q1 |            923 |                               13,616 |
+| 2024 Q2 |            929 |                               13,951 |
+| 2024 Q3 |            931 |                               13,753 |
+| 2024 Q4 |            919 |                               13,647 |
+| 2025 Q1 |            926 |                               13,524 |
+| 2025 Q2 |            923 |                               13,703 |
+| 2025 Q3 |            918 |                               13,421 |
+| 2025 Q4 |            917 |                               13,308 |
+| 2026 Q1 |            930 |                               13,487 |
+| 2026 Q2 |            926 |                               13,616 |
+
+Quarterly child care establishments and average covered employment
+during Lina Hidalgo’s tenure {.table}
