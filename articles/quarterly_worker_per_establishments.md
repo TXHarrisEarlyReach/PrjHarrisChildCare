@@ -104,6 +104,10 @@ era_summary <- summarize_judge_eras(
   index_col = "quarter_index"
 )
 era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
+decades <- calendar_decades(workers$date)
+decade_summary <- summarize_decades(
+  workers, "date", "workers_per_establishment", "quarter_index"
+)
 ```
 
 ## Key findings
@@ -121,20 +125,20 @@ era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
 
 ## Figure 1: Workers per establishment over time
 
-Shading identifies the county judge in office. The black vertical line
-marks the March 2020 “Stay Home, Work Safe” order and the red line marks
-the June 2023 start of Early Reach. The dashed horizontal line marks the
-2020 Q1 ratio.
+Shading identifies calendar decades. The black vertical line marks the
+March 2020 “Stay Home, Work Safe” order and the red line marks the June
+2023 start of Early Reach. The dashed horizontal line marks the 2020 Q1
+ratio.
 
 ``` r
 
-worker_plot(min(workers$date), include_era_stats = TRUE) +
+worker_plot(min(workers$date)) +
   labs(title = "Harris County child care workers per establishment",
-       subtitle = "Full quarterly series; judge-era labels show net and average quarterly changes")
+       subtitle = "Full quarterly series")
 ```
 
 ![Quarterly Harris County covered workers per establishment from 1990
-through the latest observation, with county judge terms and event
+through the latest observation, shaded by decade with event
 markers.](quarterly_worker_per_establishments_files/figure-html/full-history-1.png)
 
 The first observation in the series is 19.56 workers per establishment
@@ -249,3 +253,44 @@ The largest observed net endpoint change occurred during Jon Lindsay.
 The table should be read as a description of QCEW employment and
 establishment data, not as a measure of childcare worker quality, wages,
 hours, or staffing requirements.
+
+## Table 2: Worker-per-establishment changes by decade
+
+The table compares the first and last available quarterly ratios within
+each calendar decade. The 2020s are incomplete; changes across decade
+boundaries are excluded. Average percentage changes are compounded over
+elapsed quarters.
+
+``` r
+
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed quarters` = paste(
+    vapply(decade_summary$start_date, quarter_label, character(1)), "to",
+    vapply(decade_summary$end_date, quarter_label, character(1))),
+  `Start ratio` = sprintf("%.2f", decade_summary$start_value),
+  `End ratio` = sprintf("%.2f", decade_summary$end_value),
+  `Net change` = sprintf("%+.2f", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average quarterly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Worker-per-establishment endpoint changes within calendar decades")
+```
+
+| Decade | Observed quarters | Start ratio | End ratio | Net change | Total change | Average quarterly change (%) |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1990s | 1990 Q1 to 1999 Q4 | 19.56 | 13.90 | -5.66 | -28.9% | -0.87% |
+| 2000s | 2000 Q1 to 2009 Q4 | 13.67 | 14.35 | +0.68 | +5.0% | +0.12% |
+| 2010s | 2010 Q1 to 2019 Q4 | 14.21 | 15.24 | +1.03 | +7.3% | +0.18% |
+| 2020s | 2020 Q1 to 2026 Q2 | 14.95 | 14.70 | -0.25 | -1.7% | -0.07% |
+
+Worker-per-establishment endpoint changes within calendar decades
+{.table}
+
+In the 2020s, the ratio changed from 14.95 in 2020 Q1 to 14.70 in 2026
+Q2, a -1.7% change. This aggregate ratio does not show changes at
+individual establishments. The largest absolute endpoint change occurred
+in the 1990s (-5.66 covered jobs per establishment).

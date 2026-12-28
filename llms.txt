@@ -154,6 +154,10 @@ vignettes.
   : Find a baseline, trough, and first recovery
 - [`summarize_judge_eras()`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/summarize_judge_eras.md)
   : Summarize endpoint changes across judge eras
+- [`calendar_decades()`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/calendar_decades.md)
+  : Define calendar decades covering observations
+- [`summarize_decades()`](https://txharrisearlyreach.github.io/PrjHarrisChildCare/reference/summarize_decades.md)
+  : Summarize endpoint changes within calendar decades
 
 # Articles
 

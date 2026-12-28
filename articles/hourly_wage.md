@@ -146,22 +146,20 @@ horizontal year scales differ. The lines show the 10th, 50th (median),
 and 90th percentiles. For example, the median is the estimated wage at
 or below which half of the covered jobs fall. These percentiles describe
 the distribution of wages, not confidence intervals. Background colors
-show the tenure of each Harris County judge, as in the employment chart;
-these are contextual markers, not statewide or metropolitan officials
-and not evidence that a judge caused wage changes. The March 2007
-transition is shown at its actual date. Figure 1 shows nominal wages and
-a fixed \$15 nominal benchmark. Figure 2 converts both wages and that
-same \$15 in each estimate year’s nominal dollars to May 2026 dollars,
-using the same year’s CPI factor. Its benchmark therefore changes over
-time. This is different from a constant \$15 in May 2026 dollars; \$15
-nominal in 2022 and \$15 nominal in 2025 do not buy the same amount. The
-black vertical line marks the March 2020 “Stay Home, Work Safe” order;
-the red vertical line marks the June 2023 start of Early Reach. March
-2020 falls before the Houston series and is therefore shown only for
-Texas. The markers give context, not evidence of causation. Wage points
-are plotted at integer estimate years, not at their actual release
-months; the markers use fractional years for the event months and do not
-turn these annual estimates into monthly observations.
+indicate calendar decades, not judge tenures or evidence of a policy
+effect. Figure 1 shows nominal wages and a fixed \$15 nominal benchmark.
+Figure 2 converts both wages and that same \$15 in each estimate year’s
+nominal dollars to May 2026 dollars, using the same year’s CPI factor.
+Its benchmark therefore changes over time. This is different from a
+constant \$15 in May 2026 dollars; \$15 nominal in 2022 and \$15 nominal
+in 2025 do not buy the same amount. The black vertical line marks the
+March 2020 “Stay Home, Work Safe” order; the red vertical line marks the
+June 2023 start of Early Reach. March 2020 falls before the Houston
+series and is therefore shown only for Texas. The markers give context,
+not evidence of causation. Wage points are plotted at integer estimate
+years, not at their actual release months; the markers use fractional
+years for the event months and do not turn these annual estimates into
+monthly observations.
 
 ``` r
 
@@ -202,21 +200,22 @@ make_plot_data <- function(wages, region, suffix) {
 }
 region_levels <- c("Texas statewide", "Houston MSA")
 
-judge_transition_2007 <- 2007 + as.numeric(
-  as.Date("2007-03-06") - as.Date("2007-01-01")
-) / 365
-judge_terms <- data.frame(
-  region = factor(
-    c("Texas statewide", "Texas statewide", "Texas statewide", "Houston MSA"),
-    levels = region_levels
-  ),
-  judge = factor(
-    c("Robert Eckels", "Ed Emmett", "Lina Hidalgo", "Lina Hidalgo"),
-    levels = c("Robert Eckels", "Ed Emmett", "Lina Hidalgo")
-  ),
-  start = c(-Inf, judge_transition_2007, 2019, -Inf),
-  end = c(judge_transition_2007, 2019, Inf, Inf)
+decades <- calendar_decades(as.Date(sprintf("%d-01-01", texas_wages$year)))
+decade_colors <- setNames(
+  rep(c("#B7D7A8", "#AFC7E8"), length.out = nrow(decades)), decades$decade
 )
+region_decades <- do.call(rbind, lapply(seq_along(region_levels), function(i) {
+  wages <- list(texas_wages, houston_wages)[[i]]
+  start_year <- as.integer(format(decades$start, "%Y"))
+  end_year <- as.integer(format(decades$end, "%Y"))
+  keep <- start_year <= max(wages$year) & end_year > min(wages$year)
+  data.frame(
+    region = region_levels[i], decade = decades$decade[keep],
+    start = pmax(start_year[keep], min(wages$year) - 0.5),
+    end = pmin(end_year[keep], max(wages$year) + 0.5)
+  )
+}))
+region_decades$region <- factor(region_decades$region, levels = region_levels)
 ```
 
 ### Figure 1: Nominal wages and \$15 nominal benchmark
@@ -525,7 +524,74 @@ render_era_table(TRUE, "Texas statewide median hourly wages: endpoint changes in
 Texas statewide median hourly wages: endpoint changes in May 2026
 dollars {.table}
 
-## Table 8: Real median wage changes
+## Tables 8-9: Wage changes by decade
+
+These tables compare the first and last available Texas statewide median
+estimates within each calendar decade, in nominal and May 2026 dollars.
+The 1990s and 2020s are partial in this extract. The 1998 observation
+uses a legacy occupational classification, and 1998-2002 reference
+months are unknown. Rates are compounded over elapsed estimate years, so
+rates involving unknown months are approximate. OEWS is not designed as
+a consistent time series; see the comparability cautions above.
+
+``` r
+
+texas_wages$date <- as.Date(sprintf("%d-01-01", texas_wages$year))
+wage_decade_summary <- function(real) {
+  field <- if (real) "hourly_median_2026_dollars" else "hourly_median_nominal"
+  summarize_decades(texas_wages, "date", field, "year")
+}
+nominal_decades <- wage_decade_summary(FALSE)
+real_decades <- wage_decade_summary(TRUE)
+render_wage_decades <- function(summary, caption) {
+  result <- data.frame(
+    Decade = summary$decade,
+    `Observed years` = paste(format(summary$start_date, "%Y"), "to",
+                             format(summary$end_date, "%Y")),
+    `Start wage` = sprintf("$%.2f", summary$start_value),
+    `End wage` = sprintf("$%.2f", summary$end_value),
+    `Net change` = sprintf("%+.2f", summary$net_change),
+    `Total change` = sprintf("%+.2f%%", summary$percent_change),
+    `Average annual change` =
+      sprintf("%+.2f%%", summary$average_period_percent_change),
+    check.names = FALSE
+  )
+  knitr::kable(result, format = "html", row.names = FALSE, caption = caption)
+}
+render_wage_decades(nominal_decades, "Table 8: Texas nominal median wage changes by decade")
+```
+
+| Decade | Observed years | Start wage | End wage | Net change | Total change | Average annual change |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1990s | 1998 to 1999 | \$6.11 | \$6.43 | +0.32 | +5.24% | +5.24% |
+| 2000s | 2000 to 2009 | \$6.45 | \$8.23 | +1.78 | +27.60% | +2.74% |
+| 2010s | 2010 to 2019 | \$8.54 | \$10.15 | +1.61 | +18.85% | +1.94% |
+| 2020s | 2020 to 2025 | \$10.36 | \$13.73 | +3.37 | +32.53% | +5.79% |
+
+Table 8: Texas nominal median wage changes by decade {.table}
+
+``` r
+
+render_wage_decades(real_decades, "Table 9: Texas real median wage changes by decade")
+```
+
+| Decade | Observed years | Start wage | End wage | Net change | Total change | Average annual change |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1990s | 1998 to 1999 | \$12.58 | \$12.97 | +0.39 | +3.08% | +3.08% |
+| 2000s | 2000 to 2009 | \$12.60 | \$12.90 | +0.29 | +2.33% | +0.26% |
+| 2010s | 2010 to 2019 | \$13.12 | \$13.28 | +0.16 | +1.26% | +0.14% |
+| 2020s | 2020 to 2025 | \$13.54 | \$14.31 | +0.77 | +5.70% | +1.12% |
+
+Table 9: Texas real median wage changes by decade {.table}
+
+In the 2020s, the Texas real median changed from \$13.54 in 2020 to
+\$14.31 in 2025, a +5.7% change. These are descriptive endpoint
+comparisons, not evidence of a policy effect. The largest observed real
+percentage increase within a decade was in the 2020s (+5.7%); the
+largest nominal percentage increase was in the 2020s (+32.5%). The
+Houston extract contains only 2022-2025, not a full decade.
+
+## Table 10: Real median wage changes
 
 The table gives both measures plotted in Figures 3 and 4. It also gives
 the increase from each year’s median **to** the 2025 median, calculated

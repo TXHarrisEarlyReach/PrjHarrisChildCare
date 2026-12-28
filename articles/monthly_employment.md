@@ -55,24 +55,23 @@ recovery_months <- recovery_summary$elapsed_periods
 
 ## Figure 1: Monthly employment over time
 
-The shaded intervals identify the county judge in office; the March 2007
-transition is shown on its actual day even though employment is monthly.
-The black line marks the March 2020 “Stay Home, Work Safe” order, and
-the red line marks the June 2023 start of Early Reach (ER). These
-markers provide context and do not establish that either the program or
-a judge caused a change in employment. The dashed horizontal line starts
-at the February 2020 baseline and extends to the last available
-observation.
+The shaded intervals identify calendar decades, beginning in January of
+years ending in zero. The black line marks the March 2020 “Stay Home,
+Work Safe” order, and the red line marks the June 2023 start of Early
+Reach (ER). These markers provide context and do not establish that
+either the program or a judge caused a change in employment. The dashed
+horizontal line starts at the February 2020 baseline and extends to the
+last available observation.
 
 ``` r
 
-employment_plot(min(employment$date), include_era_stats = TRUE) +
+employment_plot(min(employment$date)) +
   labs(title = "Harris County child care employment",
-       subtitle = "Full monthly series; judge-era labels show net and average monthly changes")
+       subtitle = "Full monthly series")
 ```
 
 ![Monthly Harris County child care employment from 1990 through the
-latest observation, with county judge terms and event
+latest observation, shaded by decade with event
 markers.](monthly_employment_files/figure-html/full-history-1.png)
 
 The series increased from 7,125 jobs in January 1990 to 13,692 in June
@@ -136,9 +135,7 @@ percentage change is relative to the first observed month in that era.
 The average monthly percentage change is the compounded endpoint rate:
 `100 * ((end employment / start employment)^(1 / elapsed months) - 1)`.
 It is not a regression estimate or an arithmetic average of
-month-to-month percentage changes. Figure 1 instead labels the average
-monthly change in jobs, calculated as the endpoint difference divided by
-elapsed months.
+month-to-month percentage changes.
 
 The QCEW series starts in January 1990, so the Jon Lindsay row covers
 only the available portion of his term. The latest data may not extend
@@ -190,3 +187,43 @@ the term endpoints. The largest net gain occurred during Ed Emmett
 jobs per month). These descriptive endpoint comparisons span different
 lengths of time and do not attribute employment changes to a judge or
 policy.
+
+## Table 2: Employment changes by decade
+
+Each row compares the first and last available months within a calendar
+decade. The 2020s are incomplete; changes across decade boundaries are
+not included. The compounded monthly rate uses elapsed months between
+endpoints.
+
+``` r
+
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed months` = paste(format(decade_summary$start_date, "%b %Y"), "to",
+                            format(decade_summary$end_date, "%b %Y")),
+  `Start employment` = format(decade_summary$start_value, big.mark = ",", trim = TRUE),
+  `End employment` = format(decade_summary$end_value, big.mark = ",", trim = TRUE),
+  `Net change (jobs)` = sprintf("%+d", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average monthly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Employment endpoint changes within calendar decades")
+```
+
+| Decade | Observed months | Start employment | End employment | Net change (jobs) | Total change | Average monthly change (%) |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1990s | Jan 1990 to Dec 1999 | 7,125 | 9,125 | +2000 | +28.1% | +0.21% |
+| 2000s | Jan 2000 to Dec 2009 | 9,079 | 11,132 | +2053 | +22.6% | +0.17% |
+| 2010s | Jan 2010 to Dec 2019 | 11,089 | 13,424 | +2335 | +21.1% | +0.16% |
+| 2020s | Jan 2020 to Jun 2026 | 13,479 | 13,692 | +213 | +1.6% | +0.02% |
+
+Employment endpoint changes within calendar decades {.table}
+
+In the 2020s, employment changed from 13,479 in January 2020 to 13,692
+in June 2026, a +1.6% change. These are descriptive endpoints, not
+decade-wide averages or causal effects. The largest net increase within
+an observed decade was in the 2010s (+2335 jobs); the largest percentage
+increase was in the 1990s (+28.1%).

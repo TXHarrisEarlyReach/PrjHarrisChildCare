@@ -216,22 +216,20 @@ horizontal year scales differ. The lines show the 10th, 50th (median),
 and 90th percentiles. For example, the median is the estimated wage at
 or below which half of the covered jobs fall. These percentiles describe
 the distribution of wages, not confidence intervals. Background colors
-show the tenure of each Harris County judge, as in the employment chart;
-these are contextual markers, not statewide or metropolitan officials
-and not evidence that a judge caused wage changes. The March 2007
-transition is shown at its actual date. Figure 1 shows nominal wages and
-a fixed $15 nominal benchmark. Figure 2 converts both wages and that
-same $15 in each estimate year’s nominal dollars to May 2026 dollars,
-using the same year’s CPI factor. Its benchmark therefore changes over
-time. This is different from a constant $15 in May 2026 dollars; $15
-nominal in 2022 and $15 nominal in 2025 do not buy the same amount. The
-black vertical line marks the March 2020 “Stay Home, Work Safe” order;
-the red vertical line marks the June 2023 start of Early Reach. March
-2020 falls before the Houston series and is therefore shown only for
-Texas. The markers give context, not evidence of causation. Wage points
-are plotted at integer estimate years, not at their actual release
-months; the markers use fractional years for the event months and do not
-turn these annual estimates into monthly observations.</p>
+indicate calendar decades, not judge tenures or evidence of a policy
+effect. Figure 1 shows nominal wages and a fixed $15 nominal benchmark.
+Figure 2 converts both wages and that same $15 in each estimate year’s
+nominal dollars to May 2026 dollars, using the same year’s CPI factor.
+Its benchmark therefore changes over time. This is different from a
+constant $15 in May 2026 dollars; $15 nominal in 2022 and $15 nominal in
+2025 do not buy the same amount. The black vertical line marks the March
+2020 “Stay Home, Work Safe” order; the red vertical line marks the June
+2023 start of Early Reach. March 2020 falls before the Houston series
+and is therefore shown only for Texas. The markers give context, not
+evidence of causation. Wage points are plotted at integer estimate
+years, not at their actual release months; the markers use fractional
+years for the event months and do not turn these annual estimates into
+monthly observations.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wage_fields</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Mean"</span> <span class="op">=</span> <span class="st">"hourly_mean_2026_dollars"</span>,</span>
@@ -270,21 +268,22 @@ turn these annual estimates into monthly observations.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">region_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Texas statewide"</span>, <span class="st">"Houston MSA"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">judge_transition_2007</span> <span class="op">&lt;-</span> <span class="fl">2007</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2007-03-06"</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2007-01-01"</span><span class="op">)</span></span>
-<span><span class="op">)</span> <span class="op">/</span> <span class="fl">365</span></span>
-<span><span class="va">judge_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  region <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Texas statewide"</span>, <span class="st">"Texas statewide"</span>, <span class="st">"Texas statewide"</span>, <span class="st">"Houston MSA"</span><span class="op">)</span>,</span>
-<span>    levels <span class="op">=</span> <span class="va">region_levels</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  judge <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Robert Eckels"</span>, <span class="st">"Ed Emmett"</span>, <span class="st">"Lina Hidalgo"</span>, <span class="st">"Lina Hidalgo"</span><span class="op">)</span>,</span>
-<span>    levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Robert Eckels"</span>, <span class="st">"Ed Emmett"</span>, <span class="st">"Lina Hidalgo"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span>, <span class="va">judge_transition_2007</span>, <span class="fl">2019</span>, <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span>,</span>
-<span>  end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">judge_transition_2007</span>, <span class="fl">2019</span>, <span class="cn">Inf</span>, <span class="cn">Inf</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">decades</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calendar_decades.html">calendar_decades</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d-01-01"</span>, <span class="va">texas_wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">decade_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#B7D7A8"</span>, <span class="st">"#AFC7E8"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">decades</span><span class="op">)</span><span class="op">)</span>, <span class="va">decades</span><span class="op">$</span><span class="va">decade</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">region_decades</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">region_levels</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">wages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">texas_wages</span>, <span class="va">houston_wages</span><span class="op">)</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">start_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decades</span><span class="op">$</span><span class="va">start</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">end_year</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decades</span><span class="op">$</span><span class="va">end</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">start_year</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">end_year</span> <span class="op">&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    region <span class="op">=</span> <span class="va">region_levels</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, decade <span class="op">=</span> <span class="va">decades</span><span class="op">$</span><span class="va">decade</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>,</span>
+<span>    start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">start_year</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>    end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">end_year</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">region_decades</span><span class="op">$</span><span class="va">region</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">region_decades</span><span class="op">$</span><span class="va">region</span>, levels <span class="op">=</span> <span class="va">region_levels</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="figure-1-nominal-wages-and-15-nominal-benchmark">Figure 1: Nominal wages and $15 nominal benchmark<a class="anchor" aria-label="anchor" href="#figure-1-nominal-wages-and-15-nominal-benchmark"></a>
 </h3>
@@ -2477,7 +2476,295 @@ $14.31
 </div>
 </div>
 <div class="section level2">
-<h2 id="table-8-real-median-wage-changes">Table 8: Real median wage changes<a class="anchor" aria-label="anchor" href="#table-8-real-median-wage-changes"></a>
+<h2 id="tables-8-9-wage-changes-by-decade">Tables 8-9: Wage changes by decade<a class="anchor" aria-label="anchor" href="#tables-8-9-wage-changes-by-decade"></a>
+</h2>
+<p>These tables compare the first and last available Texas statewide
+median estimates within each calendar decade, in nominal and May 2026
+dollars. The 1990s and 2020s are partial in this extract. The 1998
+observation uses a legacy occupational classification, and 1998-2002
+reference months are unknown. Rates are compounded over elapsed estimate
+years, so rates involving unknown months are approximate. OEWS is not
+designed as a consistent time series; see the comparability cautions
+above.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">texas_wages</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d-01-01"</span>, <span class="va">texas_wages</span><span class="op">$</span><span class="va">year</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">wage_decade_summary</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">real</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">field</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">real</span><span class="op">)</span> <span class="st">"hourly_median_2026_dollars"</span> <span class="kw">else</span> <span class="st">"hourly_median_nominal"</span></span>
+<span>  <span class="fu"><a href="../reference/summarize_decades.html">summarize_decades</a></span><span class="op">(</span><span class="va">texas_wages</span>, <span class="st">"date"</span>, <span class="va">field</span>, <span class="st">"year"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">nominal_decades</span> <span class="op">&lt;-</span> <span class="fu">wage_decade_summary</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">real_decades</span> <span class="op">&lt;-</span> <span class="fu">wage_decade_summary</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">render_wage_decades</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">summary</span>, <span class="va">caption</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    Decade <span class="op">=</span> <span class="va">summary</span><span class="op">$</span><span class="va">decade</span>,</span>
+<span>    `Observed years` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">summary</span><span class="op">$</span><span class="va">start_date</span>, <span class="st">"%Y"</span><span class="op">)</span>, <span class="st">"to"</span>,</span>
+<span>                             <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">summary</span><span class="op">$</span><span class="va">end_date</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    `Start wage` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"$%.2f"</span>, <span class="va">summary</span><span class="op">$</span><span class="va">start_value</span><span class="op">)</span>,</span>
+<span>    `End wage` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"$%.2f"</span>, <span class="va">summary</span><span class="op">$</span><span class="va">end_value</span><span class="op">)</span>,</span>
+<span>    `Net change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f"</span>, <span class="va">summary</span><span class="op">$</span><span class="va">net_change</span><span class="op">)</span>,</span>
+<span>    `Total change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">summary</span><span class="op">$</span><span class="va">percent_change</span><span class="op">)</span>,</span>
+<span>    `Average annual change` <span class="op">=</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">summary</span><span class="op">$</span><span class="va">average_period_percent_change</span><span class="op">)</span>,</span>
+<span>    check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">result</span>, format <span class="op">=</span> <span class="st">"html"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, caption <span class="op">=</span> <span class="va">caption</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">render_wage_decades</span><span class="op">(</span><span class="va">nominal_decades</span>, <span class="st">"Table 8: Texas nominal median wage changes by decade"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Table 8: Texas nominal median wage changes by decade
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Decade
+</th>
+<th scope="col" style="text-align:left;">
+Observed years
+</th>
+<th scope="col" style="text-align:left;">
+Start wage
+</th>
+<th scope="col" style="text-align:left;">
+End wage
+</th>
+<th scope="col" style="text-align:left;">
+Net change
+</th>
+<th scope="col" style="text-align:left;">
+Total change
+</th>
+<th scope="col" style="text-align:left;">
+Average annual change
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+1990s
+</td>
+<td style="text-align:left;">
+1998 to 1999
+</td>
+<td style="text-align:left;">
+$6.11
+</td>
+<td style="text-align:left;">
+$6.43
+</td>
+<td style="text-align:left;">
++0.32
+</td>
+<td style="text-align:left;">
++5.24%
+</td>
+<td style="text-align:left;">
++5.24%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2000s
+</td>
+<td style="text-align:left;">
+2000 to 2009
+</td>
+<td style="text-align:left;">
+$6.45
+</td>
+<td style="text-align:left;">
+$8.23
+</td>
+<td style="text-align:left;">
++1.78
+</td>
+<td style="text-align:left;">
++27.60%
+</td>
+<td style="text-align:left;">
++2.74%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2010s
+</td>
+<td style="text-align:left;">
+2010 to 2019
+</td>
+<td style="text-align:left;">
+$8.54
+</td>
+<td style="text-align:left;">
+$10.15
+</td>
+<td style="text-align:left;">
++1.61
+</td>
+<td style="text-align:left;">
++18.85%
+</td>
+<td style="text-align:left;">
++1.94%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020s
+</td>
+<td style="text-align:left;">
+2020 to 2025
+</td>
+<td style="text-align:left;">
+$10.36
+</td>
+<td style="text-align:left;">
+$13.73
+</td>
+<td style="text-align:left;">
++3.37
+</td>
+<td style="text-align:left;">
++32.53%
+</td>
+<td style="text-align:left;">
++5.79%
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">render_wage_decades</span><span class="op">(</span><span class="va">real_decades</span>, <span class="st">"Table 9: Texas real median wage changes by decade"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Table 9: Texas real median wage changes by decade
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Decade
+</th>
+<th scope="col" style="text-align:left;">
+Observed years
+</th>
+<th scope="col" style="text-align:left;">
+Start wage
+</th>
+<th scope="col" style="text-align:left;">
+End wage
+</th>
+<th scope="col" style="text-align:left;">
+Net change
+</th>
+<th scope="col" style="text-align:left;">
+Total change
+</th>
+<th scope="col" style="text-align:left;">
+Average annual change
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+1990s
+</td>
+<td style="text-align:left;">
+1998 to 1999
+</td>
+<td style="text-align:left;">
+$12.58
+</td>
+<td style="text-align:left;">
+$12.97
+</td>
+<td style="text-align:left;">
++0.39
+</td>
+<td style="text-align:left;">
++3.08%
+</td>
+<td style="text-align:left;">
++3.08%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2000s
+</td>
+<td style="text-align:left;">
+2000 to 2009
+</td>
+<td style="text-align:left;">
+$12.60
+</td>
+<td style="text-align:left;">
+$12.90
+</td>
+<td style="text-align:left;">
++0.29
+</td>
+<td style="text-align:left;">
++2.33%
+</td>
+<td style="text-align:left;">
++0.26%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2010s
+</td>
+<td style="text-align:left;">
+2010 to 2019
+</td>
+<td style="text-align:left;">
+$13.12
+</td>
+<td style="text-align:left;">
+$13.28
+</td>
+<td style="text-align:left;">
++0.16
+</td>
+<td style="text-align:left;">
++1.26%
+</td>
+<td style="text-align:left;">
++0.14%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020s
+</td>
+<td style="text-align:left;">
+2020 to 2025
+</td>
+<td style="text-align:left;">
+$13.54
+</td>
+<td style="text-align:left;">
+$14.31
+</td>
+<td style="text-align:left;">
++0.77
+</td>
+<td style="text-align:left;">
++5.70%
+</td>
+<td style="text-align:left;">
++1.12%
+</td>
+</tr>
+</tbody>
+</table>
+<p>In the 2020s, the Texas real median changed from $13.54 in 2020 to
+$14.31 in 2025, a +5.7% change. These are descriptive endpoint
+comparisons, not evidence of a policy effect. The largest observed real
+percentage increase within a decade was in the 2020s (+5.7%); the
+largest nominal percentage increase was in the 2020s (+32.5%). The
+Houston extract contains only 2022-2025, not a full decade.</p>
+</div>
+<div class="section level2">
+<h2 id="table-10-real-median-wage-changes">Table 10: Real median wage changes<a class="anchor" aria-label="anchor" href="#table-10-real-median-wage-changes"></a>
 </h2>
 <p>The table gives both measures plotted in Figures 3 and 4. It also
 gives the increase from each year’s median <strong>to</strong> the 2025
@@ -2486,7 +2773,7 @@ median, calculated as
 not simply the opposite of the deviation from 2025 because its
 denominator is different. An em dash means there is no previous-year
 observation in the extract.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">format_change</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="st">"\u2014"</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">median_change_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Year <span class="op">=</span> <span class="va">median_changes</span><span class="op">$</span><span class="va">year</span>,</span>

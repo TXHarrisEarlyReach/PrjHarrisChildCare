@@ -149,24 +149,23 @@ and no counterfactual is available.
 
 ## Figure 1: Quarterly establishments over time
 
-Shading identifies the Harris County judge in office; the March 2007
-transition is shown on its actual day. The black vertical line marks the
+Shading identifies calendar decades. The black vertical line marks the
 March 2020 “Stay Home, Work Safe” order, and the red line marks the June
 2023 start of Early Reach. The dashed horizontal line starts at the 2020
 Q1 pre-decline level and extends to the last observation. These lines
-and judge tenures provide context, not evidence that a policy or judge
-caused changes in establishments. Quarterly observations cannot pinpoint
+and events provide context, not evidence that a policy or judge caused
+changes in establishments. Quarterly observations cannot pinpoint
 changes within a quarter.
 
 ``` r
 
-establishment_plot(min(establishments$date), include_era_stats = TRUE) +
+establishment_plot(min(establishments$date)) +
   labs(title = "Harris County child care establishments",
-       subtitle = "Full quarterly series; judge-era labels show net and average quarterly changes")
+       subtitle = "Full quarterly series")
 ```
 
 ![Quarterly Harris County child care establishment counts from 1990
-through the latest observation, with county judge terms and event
+through the latest observation, shaded by decade with event
 markers.](quarterly_establishments_files/figure-html/full-history-1.png)
 
 The series increased from 368 establishments in 1990 Q1 to 926 in 2026
@@ -248,8 +247,7 @@ observed quarter. The average quarterly percentage change is the
 compounded endpoint rate:
 `100 * ((end count / start count)^(1 / elapsed quarters) - 1)`. It is
 not an arithmetic average of quarter-to-quarter percentage changes or a
-regression estimate. Figure 1 instead labels the endpoint difference
-divided by elapsed quarters, in establishments per quarter.
+regression estimate.
 
 The series begins in 1990 Q1, partway through Jon Lindsay’s term; the
 latest snapshot may not extend through the end of Lina Hidalgo’s term.
@@ -310,7 +308,47 @@ The largest average quarterly increase in count occurred during Jon
 Lindsay (9.7 establishments per quarter). These describe endpoints and
 do not attribute changes to a judge or policy.
 
-## Table 2: Quarterly establishments and employment during Lina Hidalgo’s tenure
+## Table 2: Establishment changes by decade
+
+Each row uses the first and last observed quarters within a calendar
+decade; the 2020s are incomplete. Changes across decade boundaries are
+not included. The compounded rate uses the number of elapsed quarters.
+
+``` r
+
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed quarters` = paste(
+    vapply(decade_summary$start_date, quarter_label, character(1)), "to",
+    vapply(decade_summary$end_date, quarter_label, character(1))),
+  `Start establishments` = format(decade_summary$start_value, big.mark = ",", trim = TRUE),
+  `End establishments` = format(decade_summary$end_value, big.mark = ",", trim = TRUE),
+  `Net change` = sprintf("%+d", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average quarterly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Establishment endpoint changes within calendar decades")
+```
+
+| Decade | Observed quarters | Start establishments | End establishments | Net change | Total change | Average quarterly change (%) |
+|:---|:---|:---|:---|:---|:---|:---|
+| 1990s | 1990 Q1 to 1999 Q4 | 368 | 665 | +297 | +80.7% | +1.53% |
+| 2000s | 2000 Q1 to 2009 Q4 | 673 | 784 | +111 | +16.5% | +0.39% |
+| 2010s | 2010 Q1 to 2019 Q4 | 789 | 886 | +97 | +12.3% | +0.30% |
+| 2020s | 2020 Q1 to 2026 Q2 | 900 | 926 | +26 | +2.9% | +0.11% |
+
+Establishment endpoint changes within calendar decades {.table}
+
+In the 2020s, the count changed from 900 in 2020 Q1 to 926 in 2026 Q2, a
++2.9% change. These are net endpoint changes, not openings, closures, or
+causal effects. The largest net increase within an observed decade was
+in the 1990s (+297 establishments); the largest percentage increase was
+in the 1990s (+80.7%).
+
+## Table 3: Quarterly establishments and employment during Lina Hidalgo’s tenure
 
 This table lists each available quarter from 2019 Q1, the first quarter
 of Lina Hidalgo’s tenure, through the latest observation. QCEW’s
@@ -380,3 +418,65 @@ knitr::kable(
 
 Quarterly child care establishments and average covered employment
 during Lina Hidalgo’s tenure {.table}
+
+## Table 4: Quarterly establishments and employment in the 2020s
+
+This table uses the same measures as Table 3, beginning in 2020 Q1
+rather than at the start of a judge’s term. The decade is incomplete.
+
+``` r
+
+decade_quarters <- establishments[
+  establishments$date >= as.Date("2020-01-01") &
+    establishments$date < as.Date("2030-01-01"),
+  c("date", "establishments", "average_employment")
+]
+if (!nrow(decade_quarters) || anyNA(decade_quarters$average_employment)) {
+  stop("2020s quarterly establishment and employment data are required.")
+}
+decade_quarter_table <- data.frame(
+  Quarter = vapply(decade_quarters$date, quarter_label, character(1)),
+  Establishments = format(decade_quarters$establishments, big.mark = ",",
+                          trim = TRUE),
+  `Employed workers (quarterly average)` =
+    format(decade_quarters$average_employment, big.mark = ",", trim = TRUE),
+  check.names = FALSE
+)
+knitr::kable(
+  decade_quarter_table, format = "html", row.names = FALSE,
+  align = c("l", "r", "r"),
+  caption = "Quarterly child care establishments and average covered employment in the 2020s"
+)
+```
+
+| Quarter | Establishments | Employed workers (quarterly average) |
+|:--------|---------------:|-------------------------------------:|
+| 2020 Q1 |            900 |                               13,457 |
+| 2020 Q2 |            896 |                               10,163 |
+| 2020 Q3 |            906 |                               10,481 |
+| 2020 Q4 |            911 |                               10,768 |
+| 2021 Q1 |            903 |                               10,684 |
+| 2021 Q2 |            894 |                               11,188 |
+| 2021 Q3 |            897 |                               11,615 |
+| 2021 Q4 |            894 |                               11,769 |
+| 2022 Q1 |            904 |                               11,839 |
+| 2022 Q2 |            901 |                               12,780 |
+| 2022 Q3 |            906 |                               13,261 |
+| 2022 Q4 |            904 |                               13,203 |
+| 2023 Q1 |            903 |                               13,356 |
+| 2023 Q2 |            896 |                               13,766 |
+| 2023 Q3 |            916 |                               13,678 |
+| 2023 Q4 |            922 |                               13,631 |
+| 2024 Q1 |            923 |                               13,616 |
+| 2024 Q2 |            929 |                               13,951 |
+| 2024 Q3 |            931 |                               13,753 |
+| 2024 Q4 |            919 |                               13,647 |
+| 2025 Q1 |            926 |                               13,524 |
+| 2025 Q2 |            923 |                               13,703 |
+| 2025 Q3 |            918 |                               13,421 |
+| 2025 Q4 |            917 |                               13,308 |
+| 2026 Q1 |            930 |                               13,487 |
+| 2026 Q2 |            926 |                               13,616 |
+
+Quarterly child care establishments and average covered employment in
+the 2020s {.table}

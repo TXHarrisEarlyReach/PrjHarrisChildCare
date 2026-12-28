@@ -218,19 +218,18 @@ and no counterfactual is available.</p>
 <div class="section level2">
 <h2 id="figure-1-quarterly-establishments-over-time">Figure 1: Quarterly establishments over time<a class="anchor" aria-label="anchor" href="#figure-1-quarterly-establishments-over-time"></a>
 </h2>
-<p>Shading identifies the Harris County judge in office; the March 2007
-transition is shown on its actual day. The black vertical line marks the
-March 2020 “Stay Home, Work Safe” order, and the red line marks the June
-2023 start of Early Reach. The dashed horizontal line starts at the 2020
-Q1 pre-decline level and extends to the last observation. These lines
-and judge tenures provide context, not evidence that a policy or judge
+<p>Shading identifies calendar decades. The black vertical line marks
+the March 2020 “Stay Home, Work Safe” order, and the red line marks the
+June 2023 start of Early Reach. The dashed horizontal line starts at the
+2020 Q1 pre-decline level and extends to the last observation. These
+lines and events provide context, not evidence that a policy or judge
 caused changes in establishments. Quarterly observations cannot pinpoint
 changes within a quarter.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">establishment_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">establishments</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, include_era_stats <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">establishment_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">establishments</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Harris County child care establishments"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Full quarterly series; judge-era labels show net and average quarterly changes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="quarterly_establishments_files/figure-html/full-history-1.png" class="r-plt" alt="Quarterly Harris County child care establishment counts from 1990 through the latest observation, with county judge terms and event markers." width="1200"></p>
+<span>       subtitle <span class="op">=</span> <span class="st">"Full quarterly series"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="quarterly_establishments_files/figure-html/full-history-1.png" class="r-plt" alt="Quarterly Harris County child care establishment counts from 1990 through the latest observation, shaded by decade with event markers." width="1200"></p>
 <p>The series increased from 368 establishments in 1990 Q1 to 926 in
 2026 Q2. These are covered worksite counts, not the number of children
 served or available child care places.</p>
@@ -304,9 +303,7 @@ observed quarter. The average quarterly percentage change is the
 compounded endpoint rate:
 <code>100 * ((end count / start count)^(1 / elapsed quarters) - 1)</code>.
 It is not an arithmetic average of quarter-to-quarter percentage changes
-or a regression estimate. Figure 1 instead labels the endpoint
-difference divided by elapsed quarters, in establishments per
-quarter.</p>
+or a regression estimate.</p>
 <p>The series begins in 1990 Q1, partway through Jon Lindsay’s term; the
 latest snapshot may not extend through the end of Lina Hidalgo’s term.
 Observations spanning different term lengths should not be interpreted
@@ -467,15 +464,166 @@ describe endpoints and do not attribute changes to a judge or
 policy.</p>
 </div>
 <div class="section level2">
-<h2 id="table-2-quarterly-establishments-and-employment-during-lina-hidalgos-tenure">Table 2: Quarterly establishments and employment during Lina
-Hidalgo’s tenure<a class="anchor" aria-label="anchor" href="#table-2-quarterly-establishments-and-employment-during-lina-hidalgos-tenure"></a>
+<h2 id="table-2-establishment-changes-by-decade">Table 2: Establishment changes by decade<a class="anchor" aria-label="anchor" href="#table-2-establishment-changes-by-decade"></a>
+</h2>
+<p>Each row uses the first and last observed quarters within a calendar
+decade; the 2020s are incomplete. Changes across decade boundaries are
+not included. The compounded rate uses the number of elapsed
+quarters.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">decade_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Decade <span class="op">=</span> <span class="va">decade_summary</span><span class="op">$</span><span class="va">decade</span>,</span>
+<span>  `Observed quarters` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">start_date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="st">"to"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">end_date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Start establishments` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">start_value</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `End establishments` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">end_value</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `Net change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+d"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">net_change</span><span class="op">)</span>,</span>
+<span>  `Total change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.1f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">percent_change</span><span class="op">)</span>,</span>
+<span>  `Average quarterly change (%)` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">average_period_percent_change</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">decade_table</span>, format <span class="op">=</span> <span class="st">"html"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Establishment endpoint changes within calendar decades"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Establishment endpoint changes within calendar decades
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Decade
+</th>
+<th scope="col" style="text-align:left;">
+Observed quarters
+</th>
+<th scope="col" style="text-align:left;">
+Start establishments
+</th>
+<th scope="col" style="text-align:left;">
+End establishments
+</th>
+<th scope="col" style="text-align:left;">
+Net change
+</th>
+<th scope="col" style="text-align:left;">
+Total change
+</th>
+<th scope="col" style="text-align:left;">
+Average quarterly change (%)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+1990s
+</td>
+<td style="text-align:left;">
+1990 Q1 to 1999 Q4
+</td>
+<td style="text-align:left;">
+368
+</td>
+<td style="text-align:left;">
+665
+</td>
+<td style="text-align:left;">
++297
+</td>
+<td style="text-align:left;">
++80.7%
+</td>
+<td style="text-align:left;">
++1.53%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2000s
+</td>
+<td style="text-align:left;">
+2000 Q1 to 2009 Q4
+</td>
+<td style="text-align:left;">
+673
+</td>
+<td style="text-align:left;">
+784
+</td>
+<td style="text-align:left;">
++111
+</td>
+<td style="text-align:left;">
++16.5%
+</td>
+<td style="text-align:left;">
++0.39%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2010s
+</td>
+<td style="text-align:left;">
+2010 Q1 to 2019 Q4
+</td>
+<td style="text-align:left;">
+789
+</td>
+<td style="text-align:left;">
+886
+</td>
+<td style="text-align:left;">
++97
+</td>
+<td style="text-align:left;">
++12.3%
+</td>
+<td style="text-align:left;">
++0.30%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020s
+</td>
+<td style="text-align:left;">
+2020 Q1 to 2026 Q2
+</td>
+<td style="text-align:left;">
+900
+</td>
+<td style="text-align:left;">
+926
+</td>
+<td style="text-align:left;">
++26
+</td>
+<td style="text-align:left;">
++2.9%
+</td>
+<td style="text-align:left;">
++0.11%
+</td>
+</tr>
+</tbody>
+</table>
+<p>In the 2020s, the count changed from 900 in 2020 Q1 to 926 in 2026
+Q2, a +2.9% change. These are net endpoint changes, not openings,
+closures, or causal effects. The largest net increase within an observed
+decade was in the 1990s (+297 establishments); the largest percentage
+increase was in the 1990s (+80.7%).</p>
+</div>
+<div class="section level2">
+<h2 id="table-3-quarterly-establishments-and-employment-during-lina-hidalgos-tenure">Table 3: Quarterly establishments and employment during Lina
+Hidalgo’s tenure<a class="anchor" aria-label="anchor" href="#table-3-quarterly-establishments-and-employment-during-lina-hidalgos-tenure"></a>
 </h2>
 <p>This table lists each available quarter from 2019 Q1, the first
 quarter of Lina Hidalgo’s tenure, through the latest observation. QCEW’s
 quarterly average employment is the average of the three monthly
 covered-employment counts; it is a count of covered jobs, not
 necessarily unique workers.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lina_quarters</span> <span class="op">&lt;-</span> <span class="va">establishments</span><span class="op">[</span></span>
 <span>  <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2019-01-01"</span><span class="op">)</span> <span class="op">&amp;</span></span>
 <span>    <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2027-01-01"</span><span class="op">)</span>,</span>
@@ -560,6 +708,340 @@ Employed workers (quarterly average)
 13,505
 </td>
 </tr>
+<tr>
+<td style="text-align:left;">
+2020 Q1
+</td>
+<td style="text-align:right;">
+900
+</td>
+<td style="text-align:right;">
+13,457
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q2
+</td>
+<td style="text-align:right;">
+896
+</td>
+<td style="text-align:right;">
+10,163
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q3
+</td>
+<td style="text-align:right;">
+906
+</td>
+<td style="text-align:right;">
+10,481
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020 Q4
+</td>
+<td style="text-align:right;">
+911
+</td>
+<td style="text-align:right;">
+10,768
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q1
+</td>
+<td style="text-align:right;">
+903
+</td>
+<td style="text-align:right;">
+10,684
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q2
+</td>
+<td style="text-align:right;">
+894
+</td>
+<td style="text-align:right;">
+11,188
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q3
+</td>
+<td style="text-align:right;">
+897
+</td>
+<td style="text-align:right;">
+11,615
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2021 Q4
+</td>
+<td style="text-align:right;">
+894
+</td>
+<td style="text-align:right;">
+11,769
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q1
+</td>
+<td style="text-align:right;">
+904
+</td>
+<td style="text-align:right;">
+11,839
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q2
+</td>
+<td style="text-align:right;">
+901
+</td>
+<td style="text-align:right;">
+12,780
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q3
+</td>
+<td style="text-align:right;">
+906
+</td>
+<td style="text-align:right;">
+13,261
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2022 Q4
+</td>
+<td style="text-align:right;">
+904
+</td>
+<td style="text-align:right;">
+13,203
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q1
+</td>
+<td style="text-align:right;">
+903
+</td>
+<td style="text-align:right;">
+13,356
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q2
+</td>
+<td style="text-align:right;">
+896
+</td>
+<td style="text-align:right;">
+13,766
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q3
+</td>
+<td style="text-align:right;">
+916
+</td>
+<td style="text-align:right;">
+13,678
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2023 Q4
+</td>
+<td style="text-align:right;">
+922
+</td>
+<td style="text-align:right;">
+13,631
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q1
+</td>
+<td style="text-align:right;">
+923
+</td>
+<td style="text-align:right;">
+13,616
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q2
+</td>
+<td style="text-align:right;">
+929
+</td>
+<td style="text-align:right;">
+13,951
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q3
+</td>
+<td style="text-align:right;">
+931
+</td>
+<td style="text-align:right;">
+13,753
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2024 Q4
+</td>
+<td style="text-align:right;">
+919
+</td>
+<td style="text-align:right;">
+13,647
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q1
+</td>
+<td style="text-align:right;">
+926
+</td>
+<td style="text-align:right;">
+13,524
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q2
+</td>
+<td style="text-align:right;">
+923
+</td>
+<td style="text-align:right;">
+13,703
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q3
+</td>
+<td style="text-align:right;">
+918
+</td>
+<td style="text-align:right;">
+13,421
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2025 Q4
+</td>
+<td style="text-align:right;">
+917
+</td>
+<td style="text-align:right;">
+13,308
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2026 Q1
+</td>
+<td style="text-align:right;">
+930
+</td>
+<td style="text-align:right;">
+13,487
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2026 Q2
+</td>
+<td style="text-align:right;">
+926
+</td>
+<td style="text-align:right;">
+13,616
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="table-4-quarterly-establishments-and-employment-in-the-2020s">Table 4: Quarterly establishments and employment in the 2020s<a class="anchor" aria-label="anchor" href="#table-4-quarterly-establishments-and-employment-in-the-2020s"></a>
+</h2>
+<p>This table uses the same measures as Table 3, beginning in 2020 Q1
+rather than at the start of a judge’s term. The decade is
+incomplete.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">decade_quarters</span> <span class="op">&lt;-</span> <span class="va">establishments</span><span class="op">[</span></span>
+<span>  <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2020-01-01"</span><span class="op">)</span> <span class="op">&amp;</span></span>
+<span>    <span class="va">establishments</span><span class="op">$</span><span class="va">date</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2030-01-01"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"establishments"</span>, <span class="st">"average_employment"</span><span class="op">)</span></span>
+<span><span class="op">]</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">decade_quarters</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">decade_quarters</span><span class="op">$</span><span class="va">average_employment</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html" class="external-link">stop</a></span><span class="op">(</span><span class="st">"2020s quarterly establishment and employment data are required."</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">decade_quarter_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Quarter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">decade_quarters</span><span class="op">$</span><span class="va">date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Establishments <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_quarters</span><span class="op">$</span><span class="va">establishments</span>, big.mark <span class="op">=</span> <span class="st">","</span>,</span>
+<span>                          trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `Employed workers (quarterly average)` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_quarters</span><span class="op">$</span><span class="va">average_employment</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
+<span>  <span class="va">decade_quarter_table</span>, format <span class="op">=</span> <span class="st">"html"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Quarterly child care establishments and average covered employment in the 2020s"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Quarterly child care establishments and average covered employment in
+the 2020s
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Quarter
+</th>
+<th scope="col" style="text-align:right;">
+Establishments
+</th>
+<th scope="col" style="text-align:right;">
+Employed workers (quarterly average)
+</th>
+</tr></thead>
+<tbody>
 <tr>
 <td style="text-align:left;">
 2020 Q1

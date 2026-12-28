@@ -166,7 +166,11 @@ for source and coverage details.</p>
 <span>  value_col <span class="op">=</span> <span class="st">"workers_per_establishment"</span>,</span>
 <span>  index_col <span class="op">=</span> <span class="st">"quarter_index"</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">era_summary</span><span class="op">$</span><span class="va">judge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">era_summary</span><span class="op">$</span><span class="va">judge</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">judges</span><span class="op">$</span><span class="va">judge</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">era_summary</span><span class="op">$</span><span class="va">judge</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">era_summary</span><span class="op">$</span><span class="va">judge</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/levels.html" class="external-link">levels</a></span><span class="op">(</span><span class="va">judges</span><span class="op">$</span><span class="va">judge</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">decades</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calendar_decades.html">calendar_decades</a></span><span class="op">(</span><span class="va">workers</span><span class="op">$</span><span class="va">date</span><span class="op">)</span></span>
+<span><span class="va">decade_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/summarize_decades.html">summarize_decades</a></span><span class="op">(</span></span>
+<span>  <span class="va">workers</span>, <span class="st">"date"</span>, <span class="st">"workers_per_establishment"</span>, <span class="st">"quarter_index"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="key-findings">Key findings<a class="anchor" aria-label="anchor" href="#key-findings"></a>
@@ -191,15 +195,15 @@ as an administrative QCEW trend.</li>
 <div class="section level2">
 <h2 id="figure-1-workers-per-establishment-over-time">Figure 1: Workers per establishment over time<a class="anchor" aria-label="anchor" href="#figure-1-workers-per-establishment-over-time"></a>
 </h2>
-<p>Shading identifies the county judge in office. The black vertical
-line marks the March 2020 “Stay Home, Work Safe” order and the red line
-marks the June 2023 start of Early Reach. The dashed horizontal line
-marks the 2020 Q1 ratio.</p>
+<p>Shading identifies calendar decades. The black vertical line marks
+the March 2020 “Stay Home, Work Safe” order and the red line marks the
+June 2023 start of Early Reach. The dashed horizontal line marks the
+2020 Q1 ratio.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">worker_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">workers</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, include_era_stats <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">worker_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">workers</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Harris County child care workers per establishment"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Full quarterly series; judge-era labels show net and average quarterly changes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="quarterly_worker_per_establishments_files/figure-html/full-history-1.png" class="r-plt" alt="Quarterly Harris County covered workers per establishment from 1990 through the latest observation, with county judge terms and event markers." width="1200"></p>
+<span>       subtitle <span class="op">=</span> <span class="st">"Full quarterly series"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="quarterly_worker_per_establishments_files/figure-html/full-history-1.png" class="r-plt" alt="Quarterly Harris County covered workers per establishment from 1990 through the latest observation, shaded by decade with event markers." width="1200"></p>
 <p>The first observation in the series is 19.56 workers per
 establishment in 1990 Q1; the latest is 14.70 in 2026 Q2. These endpoint
 values and the quarter-to-quarter movement summarize an administrative
@@ -409,6 +413,156 @@ Lina Hidalgo<br><small>2019 Q1 to 2026 Q2</small>
 The table should be read as a description of QCEW employment and
 establishment data, not as a measure of childcare worker quality, wages,
 hours, or staffing requirements.</p>
+</div>
+<div class="section level2">
+<h2 id="table-2-worker-per-establishment-changes-by-decade">Table 2: Worker-per-establishment changes by decade<a class="anchor" aria-label="anchor" href="#table-2-worker-per-establishment-changes-by-decade"></a>
+</h2>
+<p>The table compares the first and last available quarterly ratios
+within each calendar decade. The 2020s are incomplete; changes across
+decade boundaries are excluded. Average percentage changes are
+compounded over elapsed quarters.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">decade_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Decade <span class="op">=</span> <span class="va">decade_summary</span><span class="op">$</span><span class="va">decade</span>,</span>
+<span>  `Observed quarters` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">start_date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, <span class="st">"to"</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">end_date</span>, <span class="va">quarter_label</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Start ratio` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">start_value</span><span class="op">)</span>,</span>
+<span>  `End ratio` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">end_value</span><span class="op">)</span>,</span>
+<span>  `Net change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">net_change</span><span class="op">)</span>,</span>
+<span>  `Total change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.1f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">percent_change</span><span class="op">)</span>,</span>
+<span>  `Average quarterly change (%)` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">average_period_percent_change</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">decade_table</span>, format <span class="op">=</span> <span class="st">"html"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Worker-per-establishment endpoint changes within calendar decades"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Worker-per-establishment endpoint changes within calendar decades
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Decade
+</th>
+<th scope="col" style="text-align:left;">
+Observed quarters
+</th>
+<th scope="col" style="text-align:left;">
+Start ratio
+</th>
+<th scope="col" style="text-align:left;">
+End ratio
+</th>
+<th scope="col" style="text-align:left;">
+Net change
+</th>
+<th scope="col" style="text-align:left;">
+Total change
+</th>
+<th scope="col" style="text-align:left;">
+Average quarterly change (%)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+1990s
+</td>
+<td style="text-align:left;">
+1990 Q1 to 1999 Q4
+</td>
+<td style="text-align:left;">
+19.56
+</td>
+<td style="text-align:left;">
+13.90
+</td>
+<td style="text-align:left;">
+-5.66
+</td>
+<td style="text-align:left;">
+-28.9%
+</td>
+<td style="text-align:left;">
+-0.87%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2000s
+</td>
+<td style="text-align:left;">
+2000 Q1 to 2009 Q4
+</td>
+<td style="text-align:left;">
+13.67
+</td>
+<td style="text-align:left;">
+14.35
+</td>
+<td style="text-align:left;">
++0.68
+</td>
+<td style="text-align:left;">
++5.0%
+</td>
+<td style="text-align:left;">
++0.12%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2010s
+</td>
+<td style="text-align:left;">
+2010 Q1 to 2019 Q4
+</td>
+<td style="text-align:left;">
+14.21
+</td>
+<td style="text-align:left;">
+15.24
+</td>
+<td style="text-align:left;">
++1.03
+</td>
+<td style="text-align:left;">
++7.3%
+</td>
+<td style="text-align:left;">
++0.18%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020s
+</td>
+<td style="text-align:left;">
+2020 Q1 to 2026 Q2
+</td>
+<td style="text-align:left;">
+14.95
+</td>
+<td style="text-align:left;">
+14.70
+</td>
+<td style="text-align:left;">
+-0.25
+</td>
+<td style="text-align:left;">
+-1.7%
+</td>
+<td style="text-align:left;">
+-0.07%
+</td>
+</tr>
+</tbody>
+</table>
+<p>In the 2020s, the ratio changed from 14.95 in 2020 Q1 to 14.70 in
+2026 Q2, a -1.7% change. This aggregate ratio does not show changes at
+individual establishments. The largest absolute endpoint change occurred
+in the 1990s (-5.66 covered jobs per establishment).</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

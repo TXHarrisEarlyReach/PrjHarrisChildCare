@@ -119,19 +119,18 @@ the number of elapsed calendar months from February 2020.</p>
 <div class="section level2">
 <h2 id="figure-1-monthly-employment-over-time">Figure 1: Monthly employment over time<a class="anchor" aria-label="anchor" href="#figure-1-monthly-employment-over-time"></a>
 </h2>
-<p>The shaded intervals identify the county judge in office; the March
-2007 transition is shown on its actual day even though employment is
-monthly. The black line marks the March 2020 “Stay Home, Work Safe”
-order, and the red line marks the June 2023 start of Early Reach (ER).
-These markers provide context and do not establish that either the
-program or a judge caused a change in employment. The dashed horizontal
-line starts at the February 2020 baseline and extends to the last
-available observation.</p>
+<p>The shaded intervals identify calendar decades, beginning in January
+of years ending in zero. The black line marks the March 2020 “Stay Home,
+Work Safe” order, and the red line marks the June 2023 start of Early
+Reach (ER). These markers provide context and do not establish that
+either the program or a judge caused a change in employment. The dashed
+horizontal line starts at the February 2020 baseline and extends to the
+last available observation.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">employment_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">employment</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, include_era_stats <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu">employment_plot</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">employment</span><span class="op">$</span><span class="va">date</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Harris County child care employment"</span>,</span>
-<span>       subtitle <span class="op">=</span> <span class="st">"Full monthly series; judge-era labels show net and average monthly changes"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="monthly_employment_files/figure-html/full-history-1.png" class="r-plt" alt="Monthly Harris County child care employment from 1990 through the latest observation, with county judge terms and event markers." width="1080"></p>
+<span>       subtitle <span class="op">=</span> <span class="st">"Full monthly series"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="monthly_employment_files/figure-html/full-history-1.png" class="r-plt" alt="Monthly Harris County child care employment from 1990 through the latest observation, shaded by decade with event markers." width="1080"></p>
 <p>The series increased from 7,125 jobs in January 1990 to 13,692 in
 June 2026, despite substantial month-to-month fluctuations and the sharp
 pandemic-era decline.</p>
@@ -189,9 +188,7 @@ percentage change is relative to the first observed month in that era.
 The average monthly percentage change is the compounded endpoint rate:
 <code>100 * ((end employment / start employment)^(1 / elapsed months) - 1)</code>.
 It is not a regression estimate or an arithmetic average of
-month-to-month percentage changes. Figure 1 instead labels the average
-monthly change in jobs, calculated as the endpoint difference divided by
-elapsed months.</p>
+month-to-month percentage changes.</p>
 <p>The QCEW series starts in January 1990, so the Jon Lindsay row covers
 only the available portion of his term. The latest data may not extend
 through the end of Lina Hidalgo’s term; the table uses the latest month
@@ -341,6 +338,156 @@ at the term endpoints. The largest net gain occurred during Ed Emmett
 jobs per month). These descriptive endpoint comparisons span different
 lengths of time and do not attribute employment changes to a judge or
 policy.</p>
+</div>
+<div class="section level2">
+<h2 id="table-2-employment-changes-by-decade">Table 2: Employment changes by decade<a class="anchor" aria-label="anchor" href="#table-2-employment-changes-by-decade"></a>
+</h2>
+<p>Each row compares the first and last available months within a
+calendar decade. The 2020s are incomplete; changes across decade
+boundaries are not included. The compounded monthly rate uses elapsed
+months between endpoints.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">decade_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Decade <span class="op">=</span> <span class="va">decade_summary</span><span class="op">$</span><span class="va">decade</span>,</span>
+<span>  `Observed months` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">start_date</span>, <span class="st">"%b %Y"</span><span class="op">)</span>, <span class="st">"to"</span>,</span>
+<span>                            <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">end_date</span>, <span class="st">"%b %Y"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Start employment` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">start_value</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `End employment` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">decade_summary</span><span class="op">$</span><span class="va">end_value</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  `Net change (jobs)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+d"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">net_change</span><span class="op">)</span>,</span>
+<span>  `Total change` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.1f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">percent_change</span><span class="op">)</span>,</span>
+<span>  `Average monthly change (%)` <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%+.2f%%"</span>, <span class="va">decade_summary</span><span class="op">$</span><span class="va">average_period_percent_change</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">decade_table</span>, format <span class="op">=</span> <span class="st">"html"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Employment endpoint changes within calendar decades"</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>
+Employment endpoint changes within calendar decades
+</caption>
+<thead><tr>
+<th scope="col" style="text-align:left;">
+Decade
+</th>
+<th scope="col" style="text-align:left;">
+Observed months
+</th>
+<th scope="col" style="text-align:left;">
+Start employment
+</th>
+<th scope="col" style="text-align:left;">
+End employment
+</th>
+<th scope="col" style="text-align:left;">
+Net change (jobs)
+</th>
+<th scope="col" style="text-align:left;">
+Total change
+</th>
+<th scope="col" style="text-align:left;">
+Average monthly change (%)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+1990s
+</td>
+<td style="text-align:left;">
+Jan 1990 to Dec 1999
+</td>
+<td style="text-align:left;">
+7,125
+</td>
+<td style="text-align:left;">
+9,125
+</td>
+<td style="text-align:left;">
++2000
+</td>
+<td style="text-align:left;">
++28.1%
+</td>
+<td style="text-align:left;">
++0.21%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2000s
+</td>
+<td style="text-align:left;">
+Jan 2000 to Dec 2009
+</td>
+<td style="text-align:left;">
+9,079
+</td>
+<td style="text-align:left;">
+11,132
+</td>
+<td style="text-align:left;">
++2053
+</td>
+<td style="text-align:left;">
++22.6%
+</td>
+<td style="text-align:left;">
++0.17%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2010s
+</td>
+<td style="text-align:left;">
+Jan 2010 to Dec 2019
+</td>
+<td style="text-align:left;">
+11,089
+</td>
+<td style="text-align:left;">
+13,424
+</td>
+<td style="text-align:left;">
++2335
+</td>
+<td style="text-align:left;">
++21.1%
+</td>
+<td style="text-align:left;">
++0.16%
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+2020s
+</td>
+<td style="text-align:left;">
+Jan 2020 to Jun 2026
+</td>
+<td style="text-align:left;">
+13,479
+</td>
+<td style="text-align:left;">
+13,692
+</td>
+<td style="text-align:left;">
++213
+</td>
+<td style="text-align:left;">
++1.6%
+</td>
+<td style="text-align:left;">
++0.02%
+</td>
+</tr>
+</tbody>
+</table>
+<p>In the 2020s, employment changed from 13,479 in January 2020 to
+13,692 in June 2026, a +1.6% change. These are descriptive endpoints,
+not decade-wide averages or causal effects. The largest net increase
+within an observed decade was in the 2010s (+2335 jobs); the largest
+percentage increase was in the 1990s (+28.1%).</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
