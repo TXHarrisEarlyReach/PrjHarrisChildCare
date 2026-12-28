@@ -16,6 +16,7 @@ knitr::opts_chunk$set(
   dpi = 120
 )
 library(ggplot2)
+library(PrjHarrisChildCare)
 ```
 
 ```{r summary-data, include=FALSE}
@@ -180,10 +181,8 @@ year scales differ. The lines show the 10th, 50th (median), and 90th
 percentiles. For example,
 the median is the estimated wage at or below which half of the covered
 jobs fall. These percentiles describe the distribution of wages, not
-confidence intervals. Background colors show the tenure of each Harris
-County judge, as in the employment chart; these are contextual markers, not
-statewide or metropolitan officials and not evidence that a judge caused
-wage changes. The March 2007 transition is shown at its actual date.
+confidence intervals. Background colors indicate calendar decades, not
+judge tenures or evidence of a policy effect.
 Figure 1 shows nominal wages and a fixed $15 nominal benchmark. Figure 2
 converts both wages and that same $15 in each estimate year's nominal
 dollars to May 2026 dollars, using the same year's CPI factor. Its
@@ -235,21 +234,22 @@ make_plot_data <- function(wages, region, suffix) {
 }
 region_levels <- c("Texas statewide", "Houston MSA")
 
-judge_transition_2007 <- 2007 + as.numeric(
-  as.Date("2007-03-06") - as.Date("2007-01-01")
-) / 365
-judge_terms <- data.frame(
-  region = factor(
-    c("Texas statewide", "Texas statewide", "Texas statewide", "Houston MSA"),
-    levels = region_levels
-  ),
-  judge = factor(
-    c("Robert Eckels", "Ed Emmett", "Lina Hidalgo", "Lina Hidalgo"),
-    levels = c("Robert Eckels", "Ed Emmett", "Lina Hidalgo")
-  ),
-  start = c(-Inf, judge_transition_2007, 2019, -Inf),
-  end = c(judge_transition_2007, 2019, Inf, Inf)
+decades <- calendar_decades(as.Date(sprintf("%d-01-01", texas_wages$year)))
+decade_colors <- setNames(
+  rep(c("#B7D7A8", "#AFC7E8"), length.out = nrow(decades)), decades$decade
 )
+region_decades <- do.call(rbind, lapply(seq_along(region_levels), function(i) {
+  wages <- list(texas_wages, houston_wages)[[i]]
+  start_year <- as.integer(format(decades$start, "%Y"))
+  end_year <- as.integer(format(decades$end, "%Y"))
+  keep <- start_year <= max(wages$year) & end_year > min(wages$year)
+  data.frame(
+    region = region_levels[i], decade = decades$decade[keep],
+    start = pmax(start_year[keep], min(wages$year) - 0.5),
+    end = pmin(end_year[keep], max(wages$year) + 0.5)
+  )
+}))
+region_decades$region <- factor(region_decades$region, levels = region_levels)
 ```
 
 ```{r wage-plot-function, include=FALSE}
@@ -272,8 +272,8 @@ wage_plot <- ggplot(
   plot_data, aes(x = year, y = wage, colour = statistic, linetype = statistic)
 ) +
   geom_rect(
-    data = judge_terms,
-    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+    data = region_decades,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = decade),
     inherit.aes = FALSE, alpha = 0.18
   ) +
   geom_line(
@@ -311,13 +311,9 @@ wage_plot <- ggplot(
     "10th percentile" = "dotted", "Median" = "solid",
     "90th percentile" = "twodash"
   )) +
-  scale_fill_manual(values = c(
-    "Robert Eckels" = "#B7D7A8",
-    "Ed Emmett" = "#AFC7E8",
-    "Lina Hidalgo" = "#D8B4D8"
-  )) +
+  scale_fill_manual(values = decade_colors, guide = "none") +
   scale_x_continuous(breaks = function(limits) {
-    if (diff(limits) < 10) 2022:2025 else seq(2000, 2025, by = 5)
+    if (diff(limits) < 10) 2022:2025 else seq(1998, 2026, by = 2)
   }) +
   scale_y_continuous(
     labels = scales::label_dollar(accuracy = 1),
@@ -331,7 +327,6 @@ wage_plot <- ggplot(
     y = if (real) "Hourly wage (May 2026 dollars)" else "Hourly wage (nominal dollars)",
     colour = NULL,
     linetype = NULL,
-    fill = "Harris County judge",
     caption = paste(
       "Black: March 2020 order. Red: June 2023 Early Reach.",
       if (real) "Dark dashed line: $15 nominal, adjusted to May 2026 dollars." else
@@ -346,6 +341,7 @@ wage_plot <- ggplot(
   theme(
     legend.position = "bottom",
     legend.box = "vertical",
+    axis.text.x = element_text(angle = 45, hjust = 1),
     panel.spacing.x = grid::unit(1.2, "lines"),
     plot.title.position = "plot",
     plot.background = element_rect(fill = "white", colour = NA)
@@ -463,20 +459,27 @@ median_changes$region <- factor(median_changes$region, levels = region_levels)
 make_change_figure <- function(measure, title, y_label) {
   plotted <- median_changes[is.finite(median_changes[[measure]]), ]
   p <- ggplot(plotted, aes(x = year, y = .data[[measure]])) +
+    geom_rect(
+      data = region_decades,
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = decade),
+      inherit.aes = FALSE, alpha = 0.18
+    ) +
     geom_hline(yintercept = 0, colour = "#555555", linetype = "dashed") +
     geom_line(colour = "#005A9C", linewidth = 0.9) +
     geom_point(data = subset(plotted, region == "Houston MSA"),
                colour = "#005A9C", size = 1.8) +
     facet_grid(. ~ region, scales = "free_x") +
     scale_x_continuous(breaks = function(limits) {
-      if (diff(limits) < 10) 2022:2025 else seq(2000, 2025, by = 5)
+      if (diff(limits) < 10) 2022:2025 else seq(1998, 2026, by = 2)
     }) +
+    scale_fill_manual(values = decade_colors, guide = "none") +
     scale_y_continuous(labels = function(x) paste0(x, "%")) +
     labs(title = title, subtitle = "Real median hourly wages, May 2026 dollars",
          x = "OEWS estimate year", y = y_label,
          caption = "Source: BLS OEWS and national CPI-U. Houston MSA includes Harris County.") +
     theme_minimal(base_size = 11) +
     theme(panel.spacing.x = grid::unit(1.2, "lines"),
+          axis.text.x = element_text(angle = 45, hjust = 1),
           plot.title.position = "plot",
           plot.background = element_rect(fill = "white", colour = NA))
   figure <- ggplotGrob(p)
@@ -730,7 +733,59 @@ render_era_table(FALSE, "Texas statewide median hourly wages: nominal endpoint c
 render_era_table(TRUE, "Texas statewide median hourly wages: endpoint changes in May 2026 dollars")
 ```
 
-## Table 8: Real median wage changes
+## Tables 8-9: Wage changes by decade
+
+These tables compare the first and last available Texas statewide median
+estimates within each calendar decade, in nominal and May 2026 dollars.
+The 1990s and 2020s are partial in this extract. The 1998 observation uses a
+legacy occupational classification, and 1998-2002 reference months are
+unknown. Rates are compounded over elapsed estimate years, so rates involving
+unknown months are approximate. OEWS is not designed as a consistent time
+series; see the comparability cautions above.
+
+```{r decade-wage-tables, results='asis'}
+texas_wages$date <- as.Date(sprintf("%d-01-01", texas_wages$year))
+wage_decade_summary <- function(real) {
+  field <- if (real) "hourly_median_2026_dollars" else "hourly_median_nominal"
+  summarize_decades(texas_wages, "date", field, "year")
+}
+nominal_decades <- wage_decade_summary(FALSE)
+real_decades <- wage_decade_summary(TRUE)
+render_wage_decades <- function(summary, caption) {
+  result <- data.frame(
+    Decade = summary$decade,
+    `Observed years` = paste(format(summary$start_date, "%Y"), "to",
+                             format(summary$end_date, "%Y")),
+    `Start wage` = sprintf("$%.2f", summary$start_value),
+    `End wage` = sprintf("$%.2f", summary$end_value),
+    `Net change` = sprintf("%+.2f", summary$net_change),
+    `Total change` = sprintf("%+.2f%%", summary$percent_change),
+    `Average annual change` =
+      sprintf("%+.2f%%", summary$average_period_percent_change),
+    check.names = FALSE
+  )
+  knitr::kable(result, format = "html", row.names = FALSE, caption = caption)
+}
+render_wage_decades(nominal_decades, "Table 8: Texas nominal median wage changes by decade")
+render_wage_decades(real_decades, "Table 9: Texas real median wage changes by decade")
+```
+
+In the `r tail(real_decades$decade, 1)`, the Texas real median changed from
+`r sprintf("$%.2f", tail(real_decades$start_value, 1))` in
+`r format(tail(real_decades$start_date, 1), "%Y")` to
+`r sprintf("$%.2f", tail(real_decades$end_value, 1))` in
+`r format(tail(real_decades$end_date, 1), "%Y")`, a
+`r sprintf("%+.1f%%", tail(real_decades$percent_change, 1))` change.
+These are descriptive endpoint comparisons, not evidence of a policy effect.
+The largest observed real percentage increase within a decade was in the
+`r real_decades$decade[which.max(real_decades$percent_change)]`
+(`r sprintf("%+.1f%%", max(real_decades$percent_change))`); the largest
+nominal percentage increase was in the
+`r nominal_decades$decade[which.max(nominal_decades$percent_change)]`
+(`r sprintf("%+.1f%%", max(nominal_decades$percent_change))`).
+The Houston extract contains only 2022-2025, not a full decade.
+
+## Table 10: Real median wage changes
 
 The table gives both measures plotted in Figures 3 and 4. It also gives the
 increase from each year's median **to** the 2025 median, calculated as

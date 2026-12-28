@@ -199,3 +199,17 @@ For the Development coauthor team, right now it is just `person("Fan", "Wang", e
 The author names should be alphabetical by last name, and instead of the term "author", should say "UH-ER team". Willa friedman orcid is https://orcid.org/0000-0003-1939-7389. And also Elaine Liu homepage is: https://elaineliuecon.com/.
 
 Create a ER Team tab page with all names alphebetical, and linked to both Orcid if exists, as well as personal webpage. Store all author name info, and orcid id and personal webpage url in a yml file. Use the pkgdown/authors.yml structure to store all authorship information. And create a simple author page building on the yml info.
+
+## Updates building on E. Gregory comments
+
+### 2026-12-27 20:04:36
+
+1. The current vignette files show 4 period breakdown based on judgeship.  In tables where we showed judge-period specific results, keep those, but add after them, decade-based results, not judge based results.
+
+2. The key figures all have shaded behind them relevant periods by judgeship, still shade, but now purely by decades. And show some additioanl x-axis tic marks. So in contrast  to tables, where we keep judge-ship results, the figures will now be replaced decade-based periods shading/coloring. And since these are decade-based, there does not need to be special labeling for them. 
+
+3. Check through all files and discussions, in addition to the judge-period stats discussions, now provide the decade-based stats discussions as well. 
+
+4. By decade, we mean jan of 2020 to current date, Jan of 2010 to Dec of 2019, Jan of 2000 to Dec of 2009, and so on.
+
+Update all vignettes, regen local site.

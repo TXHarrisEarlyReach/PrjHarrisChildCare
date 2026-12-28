@@ -172,12 +172,11 @@ counterfactual is available.
 
 ## Figure 1: Quarterly establishments over time
 
-Shading identifies the Harris County judge in office; the March 2007
-transition is shown on its actual day. The black vertical line marks the
+Shading identifies calendar decades. The black vertical line marks the
 March 2020 "Stay Home, Work Safe" order, and the red line marks the June
 2023 start of Early Reach. The dashed horizontal line starts at the 2020 Q1
 pre-decline level and extends to the last observation. These lines and
-judge tenures provide context, not evidence that a policy or judge caused
+events provide context, not evidence that a policy or judge caused
 changes in establishments. Quarterly observations cannot pinpoint changes
 within a quarter.
 
@@ -200,13 +199,9 @@ era_summary <- summarize_judge_eras(
 era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
 ed_emmett_average <- era_summary$average_period_change[
   as.character(era_summary$judge) == "Ed Emmett"]
-era_summary$chart_label <- sprintf(
-  "%s\nNet: %s (%+.1f%%)\nAverage: %+.1f per quarter",
-  as.character(era_summary$judge),
-  paste0(ifelse(era_summary$net_change >= 0, "+", "-"),
-         format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)),
-  era_summary$percent_change,
-  era_summary$average_period_change
+decades <- calendar_decades(establishments$date)
+decade_summary <- summarize_decades(
+  establishments, "date", "establishments", "quarter_index"
 )
 events <- data.frame(
   event = factor(c("Stay Home, Work Safe: March 2020", "Early Reach: June 2023"),
@@ -215,17 +210,17 @@ events <- data.frame(
   date = as.Date(c("2020-03-01", "2023-06-01"))
 )
 
-establishment_plot <- function(first_quarter, include_era_stats = FALSE) {
+establishment_plot <- function(first_quarter) {
   last_date <- max(establishments$date)
   plot_end <- seq(last_date, by = "3 months", length.out = 2L)[2]
-  terms <- judges[judges$end > first_quarter & judges$start < plot_end, ]
+  terms <- decades[decades$end > first_quarter & decades$start < plot_end, ]
   terms$start <- pmax(terms$start, first_quarter)
   terms$end <- pmin(terms$end, plot_end)
   plotted <- establishments[establishments$date >= first_quarter, ]
   plot <- ggplot() +
     geom_rect(
       data = terms,
-      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = decade),
       alpha = 0.18
     ) +
     geom_line(data = plotted, aes(x = date, y = establishments),
@@ -237,42 +232,33 @@ establishment_plot <- function(first_quarter, include_era_stats = FALSE) {
           y = baseline$establishments, yend = baseline$establishments),
       linetype = "dashed", colour = "#444444", linewidth = 0.5
     ) +
-    scale_fill_manual(
-      values = c("Jon Lindsay" = "#E8B86D", "Robert Eckels" = "#B7D7A8",
-                 "Ed Emmett" = "#AFC7E8", "Lina Hidalgo" = "#D8B4D8")
-    ) +
+    scale_fill_manual(values = setNames(
+      rep(c("#B7D7A8", "#AFC7E8"), length.out = nrow(decades)),
+      decades$decade), guide = "none") +
     scale_colour_manual(
       values = c("Stay Home, Work Safe: March 2020" = "black",
                  "Early Reach: June 2023" = "red3")
     ) +
-    scale_x_date(limits = c(first_quarter, plot_end), date_labels = "%Y") +
+    scale_x_date(limits = c(first_quarter, plot_end),
+                 date_breaks = if (as.numeric(plot_end - first_quarter) < 15 * 365) "1 year" else "2 years",
+                 date_labels = "%Y") +
     scale_y_continuous(labels = scales::label_number(big.mark = ","),
                        expand = expansion(mult = c(0.18, 0.18))) +
-    labs(x = NULL, y = "Covered establishments", fill = "County judge",
+    labs(x = NULL, y = "Covered establishments",
          colour = "Event",
          caption = "Source: Texas LMI QCEW, Harris County, NAICS 624410.") +
     theme_minimal(base_size = 11) +
     theme(legend.position = "bottom", legend.box = "vertical",
+          axis.text.x = element_text(angle = 45, hjust = 1),
           plot.background = element_rect(fill = "white", colour = NA))
-  if (include_era_stats) {
-    plot <- plot +
-      geom_label(
-        data = era_summary,
-        aes(x = midpoint, y = min(establishments$establishments) - 60,
-            label = chart_label),
-        size = 2.5, lineheight = 0.95,
-        label.padding = grid::unit(0.15, "lines"),
-        show.legend = FALSE
-      )
-  }
   plot
 }
 ```
 
-```{r full-history, fig.alt="Quarterly Harris County child care establishment counts from 1990 through the latest observation, with county judge terms and event markers."}
-establishment_plot(min(establishments$date), include_era_stats = TRUE) +
+```{r full-history, fig.alt="Quarterly Harris County child care establishment counts from 1990 through the latest observation, shaded by decade with event markers."}
+establishment_plot(min(establishments$date)) +
   labs(title = "Harris County child care establishments",
-       subtitle = "Full quarterly series; judge-era labels show net and average quarterly changes")
+       subtitle = "Full quarterly series")
 ```
 
 The series increased from
@@ -368,8 +354,7 @@ percentage change is relative to the first observed quarter. The average
 quarterly percentage change is the compounded endpoint rate:
 `100 * ((end count / start count)^(1 / elapsed quarters) - 1)`. It is not
 an arithmetic average of quarter-to-quarter percentage changes or a
-regression estimate. Figure 1 instead labels the endpoint difference
-divided by elapsed quarters, in establishments per quarter.
+regression estimate.
 
 The series begins in 1990 Q1, partway through Jon Lindsay's term; the
 latest snapshot may not extend through the end of Lina Hidalgo's term.
@@ -436,7 +421,45 @@ average quarterly increase in count occurred during
 per quarter). These describe endpoints and do not attribute changes to a
 judge or policy.
 
-## Table 2: Quarterly establishments and employment during Lina Hidalgo's tenure
+## Table 2: Establishment changes by decade
+
+Each row uses the first and last observed quarters within a calendar decade;
+the 2020s are incomplete. Changes across decade boundaries are not included.
+The compounded rate uses the number of elapsed quarters.
+
+```{r decade-establishment-table}
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed quarters` = paste(
+    vapply(decade_summary$start_date, quarter_label, character(1)), "to",
+    vapply(decade_summary$end_date, quarter_label, character(1))),
+  `Start establishments` = format(decade_summary$start_value, big.mark = ",", trim = TRUE),
+  `End establishments` = format(decade_summary$end_value, big.mark = ",", trim = TRUE),
+  `Net change` = sprintf("%+d", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average quarterly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Establishment endpoint changes within calendar decades")
+```
+
+In the `r tail(decade_summary$decade, 1)`, the count changed from
+`r format(tail(decade_summary$start_value, 1), big.mark = ",")` in
+`r quarter_label(tail(decade_summary$start_date, 1))` to
+`r format(tail(decade_summary$end_value, 1), big.mark = ",")` in
+`r quarter_label(tail(decade_summary$end_date, 1))`, a
+`r sprintf("%+.1f%%", tail(decade_summary$percent_change, 1))` change.
+These are net endpoint changes, not openings, closures, or causal effects.
+The largest net increase within an observed decade was in the
+`r decade_summary$decade[which.max(decade_summary$net_change)]`
+(`r sprintf("%+.0f", max(decade_summary$net_change))` establishments); the
+largest percentage increase was in the
+`r decade_summary$decade[which.max(decade_summary$percent_change)]`
+(`r sprintf("%+.1f%%", max(decade_summary$percent_change))`).
+
+## Table 3: Quarterly establishments and employment during Lina Hidalgo's tenure
 
 This table lists each available quarter from 2019 Q1, the first quarter of
 Lina Hidalgo's tenure, through the latest observation. QCEW's quarterly
@@ -466,5 +489,34 @@ knitr::kable(
   row.names = FALSE,
   align = c("l", "r", "r"),
   caption = "Quarterly child care establishments and average covered employment during Lina Hidalgo's tenure"
+)
+```
+
+## Table 4: Quarterly establishments and employment in the 2020s
+
+This table uses the same measures as Table 3, beginning in 2020 Q1 rather
+than at the start of a judge's term. The decade is incomplete.
+
+```{r decade-quarterly-table}
+decade_quarters <- establishments[
+  establishments$date >= as.Date("2020-01-01") &
+    establishments$date < as.Date("2030-01-01"),
+  c("date", "establishments", "average_employment")
+]
+if (!nrow(decade_quarters) || anyNA(decade_quarters$average_employment)) {
+  stop("2020s quarterly establishment and employment data are required.")
+}
+decade_quarter_table <- data.frame(
+  Quarter = vapply(decade_quarters$date, quarter_label, character(1)),
+  Establishments = format(decade_quarters$establishments, big.mark = ",",
+                          trim = TRUE),
+  `Employed workers (quarterly average)` =
+    format(decade_quarters$average_employment, big.mark = ",", trim = TRUE),
+  check.names = FALSE
+)
+knitr::kable(
+  decade_quarter_table, format = "html", row.names = FALSE,
+  align = c("l", "r", "r"),
+  caption = "Quarterly child care establishments and average covered employment in the 2020s"
 )
 ```
