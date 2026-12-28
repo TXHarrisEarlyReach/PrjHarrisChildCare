@@ -38,6 +38,8 @@ reference:
   - endpoint_change
   - pandemic_recovery_summary
   - summarize_judge_eras
+  - calendar_decades
+  - summarize_decades
 
 # BEGIN generated author configuration
 authors:

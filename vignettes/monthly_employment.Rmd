@@ -71,8 +71,8 @@ recovery_months <- recovery_summary$elapsed_periods
 
 ## Figure 1: Monthly employment over time
 
-The shaded intervals identify the county judge in office; the March 2007
-transition is shown on its actual day even though employment is monthly.
+The shaded intervals identify calendar decades, beginning in January of
+years ending in zero.
 The black line marks the March 2020 "Stay Home, Work Safe" order, and the red
 line marks the June 2023 start of Early Reach (ER). These markers provide
 context and do not establish that either the program or a judge caused a
@@ -97,13 +97,9 @@ era_summary <- summarize_judge_eras(
   index_col = "period_index"
 )
 era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
-era_summary$chart_label <- sprintf(
-  "%s\nNet: %s jobs (%+.1f%%)\nAverage: %+.1f jobs/month",
-  as.character(era_summary$judge),
-  paste0(ifelse(era_summary$net_change >= 0, "+", "-"),
-         format(abs(era_summary$net_change), big.mark = ",", trim = TRUE)),
-  era_summary$percent_change,
-  era_summary$average_period_change
+decades <- calendar_decades(employment$date)
+decade_summary <- summarize_decades(
+  employment, "date", "month_employment", "period_index"
 )
 events <- data.frame(
   event = factor(c("Stay Home, Work Safe: March 2020", "Early Reach: June 2023"),
@@ -112,10 +108,10 @@ events <- data.frame(
   date = as.Date(c("2020-03-01", "2023-06-01"))
 )
 
-employment_plot <- function(first_month, include_era_stats = FALSE) {
+employment_plot <- function(first_month) {
   last_month <- max(employment$date)
   plot_end <- seq(last_month, by = "month", length.out = 2L)[2]
-  terms <- judges[judges$end > first_month & judges$start < plot_end, ]
+  terms <- decades[decades$end > first_month & decades$start < plot_end, ]
   terms$start <- pmax(terms$start, first_month)
   terms$end <- pmin(terms$end, plot_end)
   plotted <- employment[employment$date >= first_month, ]
@@ -123,7 +119,7 @@ employment_plot <- function(first_month, include_era_stats = FALSE) {
   plot <- ggplot() +
     geom_rect(
       data = terms,
-      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = decade),
       alpha = 0.18
     ) +
     geom_line(data = plotted, aes(x = date, y = month_employment),
@@ -135,45 +131,36 @@ employment_plot <- function(first_month, include_era_stats = FALSE) {
           y = baseline$month_employment, yend = baseline$month_employment),
       linetype = "dashed", colour = "#444444", linewidth = 0.5
     ) +
-    scale_fill_manual(
-      values = c("Jon Lindsay" = "#E8B86D", "Robert Eckels" = "#B7D7A8",
-                 "Ed Emmett" = "#AFC7E8", "Lina Hidalgo" = "#D8B4D8")
-    ) +
+    scale_fill_manual(values = setNames(
+      rep(c("#B7D7A8", "#AFC7E8"), length.out = nrow(decades)),
+      decades$decade), guide = "none") +
     scale_colour_manual(
       values = c("Stay Home, Work Safe: March 2020" = "black",
                  "Early Reach: June 2023" = "red3")
     ) +
-    scale_x_date(limits = c(first_month, plot_end), date_labels = "%Y") +
+    scale_x_date(limits = c(first_month, plot_end),
+                 date_breaks = if (as.numeric(plot_end - first_month) < 15 * 365) "1 year" else "2 years",
+                 date_labels = "%Y") +
     scale_y_continuous(
       labels = scales::label_number(scale = 1 / 1000, suffix = "k"),
       expand = expansion(mult = c(0.14, 0.14))
     ) +
-    labs(x = NULL, y = "Covered employment (thousands)", fill = "County judge",
+    labs(x = NULL, y = "Covered employment (thousands)",
          colour = "Event", caption = "Source: Texas LMI QCEW, Harris County, NAICS 624410.") +
     theme_minimal(base_size = 11) +
     theme(
       legend.position = "bottom", legend.box = "vertical",
+      axis.text.x = element_text(angle = 45, hjust = 1),
       plot.background = element_rect(fill = "white", colour = NA),
     )
-  if (include_era_stats) {
-    plot <- plot +
-      geom_label(
-        data = era_summary,
-        aes(x = midpoint, y = min(employment$month_employment) - 800,
-            label = chart_label),
-        size = 2.35, lineheight = 0.95,
-        label.padding = grid::unit(0.15, "lines"),
-        show.legend = FALSE
-      )
-  }
   plot
 }
 ```
 
-```{r full-history, fig.alt="Monthly Harris County child care employment from 1990 through the latest observation, with county judge terms and event markers."}
-employment_plot(min(employment$date), include_era_stats = TRUE) +
+```{r full-history, fig.alt="Monthly Harris County child care employment from 1990 through the latest observation, shaded by decade with event markers."}
+employment_plot(min(employment$date)) +
   labs(title = "Harris County child care employment",
-       subtitle = "Full monthly series; judge-era labels show net and average monthly changes")
+       subtitle = "Full monthly series")
 ```
 
 The series increased from
@@ -243,8 +230,7 @@ to the first observed month in that era. The average monthly percentage
 change is the compounded endpoint rate:
 `100 * ((end employment / start employment)^(1 / elapsed months) - 1)`.
 It is not a regression estimate or an arithmetic average of month-to-month
-percentage changes. Figure 1 instead labels the average monthly change in
-jobs, calculated as the endpoint difference divided by elapsed months.
+percentage changes.
 
 The QCEW series starts in January 1990, so the Jon Lindsay row covers only the
 available portion of his term. The latest data may not extend through the
@@ -298,3 +284,40 @@ average monthly change was during
 (`r sprintf("%.1f", max(era_summary$average_period_change))` jobs per
 month). These descriptive endpoint comparisons span different lengths of
 time and do not attribute employment changes to a judge or policy.
+
+## Table 2: Employment changes by decade
+
+Each row compares the first and last available months within a calendar
+decade. The 2020s are incomplete; changes across decade boundaries are not
+included. The compounded monthly rate uses elapsed months between endpoints.
+
+```{r decade-employment-table}
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed months` = paste(format(decade_summary$start_date, "%b %Y"), "to",
+                            format(decade_summary$end_date, "%b %Y")),
+  `Start employment` = format(decade_summary$start_value, big.mark = ",", trim = TRUE),
+  `End employment` = format(decade_summary$end_value, big.mark = ",", trim = TRUE),
+  `Net change (jobs)` = sprintf("%+d", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average monthly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Employment endpoint changes within calendar decades")
+```
+
+In the `r tail(decade_summary$decade, 1)`, employment changed from
+`r format(tail(decade_summary$start_value, 1), big.mark = ",")` in
+`r format(tail(decade_summary$start_date, 1), "%B %Y")` to
+`r format(tail(decade_summary$end_value, 1), big.mark = ",")` in
+`r format(tail(decade_summary$end_date, 1), "%B %Y")`, a
+`r sprintf("%+.1f%%", tail(decade_summary$percent_change, 1))` change.
+These are descriptive endpoints, not decade-wide averages or causal effects.
+The largest net increase within an observed decade was in the
+`r decade_summary$decade[which.max(decade_summary$net_change)]`
+(`r sprintf("%+.0f", max(decade_summary$net_change))` jobs); the largest
+percentage increase was in the
+`r decade_summary$decade[which.max(decade_summary$percent_change)]`
+(`r sprintf("%+.1f%%", max(decade_summary$percent_change))`).

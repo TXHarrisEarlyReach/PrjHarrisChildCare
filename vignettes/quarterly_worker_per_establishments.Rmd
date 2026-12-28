@@ -119,6 +119,10 @@ era_summary <- summarize_judge_eras(
   index_col = "quarter_index"
 )
 era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
+decades <- calendar_decades(workers$date)
+decade_summary <- summarize_decades(
+  workers, "date", "workers_per_establishment", "quarter_index"
+)
 ```
 
 ## Key findings
@@ -141,7 +145,7 @@ era_summary$judge <- factor(era_summary$judge, levels = levels(judges$judge))
 
 ## Figure 1: Workers per establishment over time
 
-Shading identifies the county judge in office. The black vertical line marks
+Shading identifies calendar decades. The black vertical line marks
 the March 2020 "Stay Home, Work Safe" order and the red line marks the June
 2023 start of Early Reach. The dashed horizontal line marks the 2020 Q1 ratio.
 
@@ -152,24 +156,17 @@ events <- data.frame(
                             "Early Reach: June 2023")),
   date = as.Date(c("2020-03-01", "2023-06-01"))
 )
-era_summary$chart_label <- sprintf(
-  "%s\nNet: %+.2f\nAverage: %+.3f per quarter",
-  as.character(era_summary$judge),
-  era_summary$net_change,
-  era_summary$average_period_change
-)
-
-worker_plot <- function(first_quarter, include_era_stats = FALSE) {
+worker_plot <- function(first_quarter) {
   last_date <- max(workers$date)
   plot_end <- seq(last_date, by = "3 months", length.out = 2L)[2]
-  terms <- judges[judges$end > first_quarter & judges$start < plot_end, ]
+  terms <- decades[decades$end > first_quarter & decades$start < plot_end, ]
   terms$start <- pmax(terms$start, first_quarter)
   terms$end <- pmin(terms$end, plot_end)
   plotted <- workers[workers$date >= first_quarter, ]
   plot <- ggplot() +
     geom_rect(
       data = terms,
-      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = judge),
+      aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf, fill = decade),
       alpha = 0.18
     ) +
     geom_line(data = plotted,
@@ -183,45 +180,35 @@ worker_plot <- function(first_quarter, include_era_stats = FALSE) {
           yend = baseline$workers_per_establishment),
       linetype = "dashed", colour = "#444444", linewidth = 0.5
     ) +
-    scale_fill_manual(
-      values = c("Jon Lindsay" = "#E8B86D", "Robert Eckels" = "#B7D7A8",
-                 "Ed Emmett" = "#AFC7E8", "Lina Hidalgo" = "#D8B4D8")
-    ) +
+    scale_fill_manual(values = setNames(
+      rep(c("#B7D7A8", "#AFC7E8"), length.out = nrow(decades)),
+      decades$decade), guide = "none") +
     scale_colour_manual(
       values = c("Stay Home, Work Safe: March 2020" = "black",
                  "Early Reach: June 2023" = "red3")
     ) +
-    scale_x_date(limits = c(first_quarter, plot_end), date_labels = "%Y") +
+    scale_x_date(limits = c(first_quarter, plot_end),
+                 date_breaks = if (as.numeric(plot_end - first_quarter) < 15 * 365) "1 year" else "2 years",
+                 date_labels = "%Y") +
     scale_y_continuous(expansion(mult = c(0.12, 0.12))) +
     labs(
       x = NULL,
       y = "Covered workers per establishment",
-      fill = "County judge",
       colour = "Event",
       caption = "Source: Texas LMI QCEW, Harris County, NAICS 624410."
     ) +
     theme_minimal(base_size = 11) +
     theme(legend.position = "bottom", legend.box = "vertical",
+          axis.text.x = element_text(angle = 45, hjust = 1),
           plot.background = element_rect(fill = "white", colour = NA))
-  if (include_era_stats) {
-    plot <- plot +
-      geom_label(
-        data = era_summary,
-        aes(x = midpoint, y = min(workers$workers_per_establishment) - 1,
-            label = chart_label),
-        size = 2.5, lineheight = 0.95,
-        label.padding = grid::unit(0.15, "lines"),
-        show.legend = FALSE
-      )
-  }
   plot
 }
 ```
 
-```{r full-history, fig.alt="Quarterly Harris County covered workers per establishment from 1990 through the latest observation, with county judge terms and event markers."}
-worker_plot(min(workers$date), include_era_stats = TRUE) +
+```{r full-history, fig.alt="Quarterly Harris County covered workers per establishment from 1990 through the latest observation, shaded by decade with event markers."}
+worker_plot(min(workers$date)) +
   labs(title = "Harris County child care workers per establishment",
-       subtitle = "Full quarterly series; judge-era labels show net and average quarterly changes")
+       subtitle = "Full quarterly series")
 ```
 
 The first observation in the series is
@@ -338,3 +325,39 @@ The largest observed net endpoint change occurred during
 The table should be read as a description of QCEW employment and establishment
 data, not as a measure of childcare worker quality, wages, hours, or staffing
 requirements.
+
+## Table 2: Worker-per-establishment changes by decade
+
+The table compares the first and last available quarterly ratios within each
+calendar decade. The 2020s are incomplete; changes across decade boundaries
+are excluded. Average percentage changes are compounded over elapsed quarters.
+
+```{r decade-worker-table}
+decade_table <- data.frame(
+  Decade = decade_summary$decade,
+  `Observed quarters` = paste(
+    vapply(decade_summary$start_date, quarter_label, character(1)), "to",
+    vapply(decade_summary$end_date, quarter_label, character(1))),
+  `Start ratio` = sprintf("%.2f", decade_summary$start_value),
+  `End ratio` = sprintf("%.2f", decade_summary$end_value),
+  `Net change` = sprintf("%+.2f", decade_summary$net_change),
+  `Total change` = sprintf("%+.1f%%", decade_summary$percent_change),
+  `Average quarterly change (%)` =
+    sprintf("%+.2f%%", decade_summary$average_period_percent_change),
+  check.names = FALSE
+)
+knitr::kable(decade_table, format = "html", row.names = FALSE,
+             caption = "Worker-per-establishment endpoint changes within calendar decades")
+```
+
+In the `r tail(decade_summary$decade, 1)`, the ratio changed from
+`r sprintf("%.2f", tail(decade_summary$start_value, 1))` in
+`r quarter_label(tail(decade_summary$start_date, 1))` to
+`r sprintf("%.2f", tail(decade_summary$end_value, 1))` in
+`r quarter_label(tail(decade_summary$end_date, 1))`, a
+`r sprintf("%+.1f%%", tail(decade_summary$percent_change, 1))` change.
+This aggregate ratio does not show changes at individual establishments.
+The largest absolute endpoint change occurred in the
+`r decade_summary$decade[which.max(abs(decade_summary$net_change))]`
+(`r sprintf("%+.2f", decade_summary$net_change[which.max(abs(decade_summary$net_change))])`
+covered jobs per establishment).
